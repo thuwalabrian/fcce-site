@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
       - name: Run tests against PostgreSQL
-        run: pytest -q
+        run: python -m pytest -q
       - name: Build container image
         run: docker build --tag fcce-site:ci .
       - name: Start container
@@ -60,7 +60,10 @@ jobs:
           PY
       - name: Show container logs on failure
         if: failure()
-        run: docker logs fcce-site-ci
+        run: |
+          if docker container inspect fcce-site-ci >/dev/null 2>&1; then
+            docker logs fcce-site-ci
+          fi
       - name: Stop container
         if: always()
         run: docker rm --force fcce-site-ci || true
