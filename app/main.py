@@ -26,6 +26,8 @@ templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 @app.on_event("startup")
 def initialize_database():
+    if (os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")) and not os.environ.get("RATE_LIMIT_SECRET"):
+        raise RuntimeError("RATE_LIMIT_SECRET must be configured when PostgreSQL is enabled")
     contact_store.init_db()
 
 
@@ -183,8 +185,9 @@ async def projects(request: Request):
 async def contact(request: Request):
     sent = request.query_params.get("sent") == "1"
     error = request.query_params.get("error") == "1"
+    rate_limited = request.query_params.get("rate_limited") == "1"
     site_url = get_site_url(request)
-    return render(request, "pages/contact.html", page="contact", sent=sent, form_error=error, structured_data={
+    return render(request, "pages/contact.html", page="contact", sent=sent, form_error=error, rate_limited=rate_limited, structured_data={
         "@context": "https://schema.org",
         "@graph": [organization_schema(site_url), breadcrumb_schema(site_url, "Contact", "/contact")],
     })

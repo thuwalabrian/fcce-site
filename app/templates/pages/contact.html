@@ -41,6 +41,7 @@
       <p class="form-lede">Send us a few details and we’ll get back to you within one working day.</p>
       {% if sent %}<p class="form-success">Thank you — your request has been received. We’ll be in touch within one working day.</p>{% endif %}
       {% if form_error %}<p class="form-status is-error">Please check the form and try again.</p>{% endif %}
+      {% if rate_limited %}<p class="form-status is-error">Too many requests. Please wait 15 minutes before trying again.</p>{% endif %}
       <form class="contact-form" action="/contact" method="post" data-contact-form novalidate>
         <div class="field">
           <label for="name">Full name</label>
@@ -87,6 +88,7 @@
           <label for="message">Tell us about your project</label>
           <textarea id="message" name="message" rows="5" required></textarea>
         </div>
+        <div class="form-trap" aria-hidden="true"><label for="website">Leave this field empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
         <button type="submit" class="btn btn-primary btn-block">Send request</button>
         <p class="form-status" role="status" aria-live="polite" data-form-status></p>
       </form>

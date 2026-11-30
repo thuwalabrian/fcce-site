@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import logging
 import re
 
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
-from app import contact_store
+from app import contact_store, email_notifier
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 MAX_LEN = 2000
@@ -50,6 +52,7 @@ async def submit_contact(
     country: str = Form(""),
     service: str = Form(""),
     message: str = Form(""),
+    website: str = Form(""),
 ):
     name = _clean(name, 200)
     organisation = _clean(organisation, 200)
@@ -60,6 +63,20 @@ async def submit_contact(
     country = _clean(country, 100)
     service = _clean(service, 100)
     message = _clean(message)
+    website = _clean(website, 200)
+
+    if website:
+        errors = ["Submission rejected."]
+        if _wants_json(request):
+            return JSONResponse({"ok": False, "errors": errors}, status_code=422)
+        return RedirectResponse(url="/contact?error=1#callback", status_code=303)
+
+    client_ip = request.client.host if request.client else None
+    if contact_store.is_rate_limited(client_ip):
+        errors = ["Too many requests. Please wait 15 minutes before trying again."]
+        if _wants_json(request):
+            return JSONResponse({"ok": False, "errors": errors}, status_code=429)
+        return RedirectResponse(url="/contact?rate_limited=1#callback", status_code=303)
 
     errors = _validate(name, email, message)
     if errors:
@@ -78,6 +95,15 @@ async def submit_contact(
         city=city,
         country=country,
     )
+
+    try:
+        email_notifier.send_submission_notification(submission_id=submission_id, name=name,
+            organisation=organisation, email=email, phone=phone, address=address, city=city,
+            country=country, service=service, message=message)
+    except email_notifier.EmailConfigurationError:
+        logger.error("Callback submission %s was stored but SMTP notification is not configured", submission_id)
+    except email_notifier.EmailNotificationError:
+        logger.exception("Callback submission %s was stored but email delivery failed", submission_id)
 
     if _wants_json(request):
         return JSONResponse(

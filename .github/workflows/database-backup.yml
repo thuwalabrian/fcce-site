@@ -1,0 +1,30 @@
+name: PostgreSQL backup
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install --yes postgresql-client
+      - name: Create database backup
+        env:
+          DATABASE_BACKUP_URL: ${{ secrets.DATABASE_BACKUP_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DATABASE_BACKUP_URL" ]; then
+            echo "Set the DATABASE_BACKUP_URL GitHub Actions secret to the database direct connection URL." >&2
+            exit 1
+          fi
+          pg_dump --format=custom --no-owner --no-acl "$DATABASE_BACKUP_URL" --file "fcce-postgres-$(date -u +%Y%m%dT%H%M%SZ).dump"
+      - name: Retain backup artifact for 30 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: fcce-postgres-backup-${{ github.run_id }}
+          path: fcce-postgres-*.dump
+          if-no-files-found: error
+          retention-days: 30

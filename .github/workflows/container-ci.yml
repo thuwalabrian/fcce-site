@@ -1,0 +1,66 @@
+name: Container and PostgreSQL CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-and-container:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: fcce_test
+          POSTGRES_USER: fcce
+          POSTGRES_PASSWORD: fcce-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fcce -d fcce_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://fcce:fcce-test-password@localhost:5432/fcce_test
+      RATE_LIMIT_SECRET: ci-only-rate-limit-secret
+      FCCE_SITE_URL: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run tests against PostgreSQL
+        run: pytest -q
+      - name: Build container image
+        run: docker build --tag fcce-site:ci .
+      - name: Start container
+        run: docker run --detach --network host --name fcce-site-ci --env DATABASE_URL --env RATE_LIMIT_SECRET --env FCCE_SITE_URL --env PORT=8000 fcce-site:ci
+      - name: Smoke test container
+        run: |
+          python - <<'PY'
+          import time
+          import urllib.error
+          import urllib.request
+
+          for attempt in range(30):
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=2) as response:
+                      assert response.status == 200
+                  with urllib.request.urlopen("http://127.0.0.1:8000/services", timeout=2) as response:
+                      assert response.status == 200
+                  break
+              except (OSError, urllib.error.URLError):
+                  if attempt == 29:
+                      raise
+                  time.sleep(2)
+          PY
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs fcce-site-ci
+      - name: Stop container
+        if: always()
+        run: docker rm --force fcce-site-ci || true
