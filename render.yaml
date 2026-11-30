@@ -28,6 +28,6 @@ services:
       - key: RATE_LIMIT_SECRET
         generateValue: true
 
-  - type: postgres
-    name: fcce-postgres
+databases:
+  - name: fcce-postgres
     plan: free
