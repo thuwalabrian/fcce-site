@@ -12,7 +12,7 @@ services:
           name: fcce-postgres
           property: connectionString
       - key: FCCE_SITE_URL
-        sync: false
+        value: https://fcce-site.onrender.com
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT
