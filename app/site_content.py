@@ -269,3 +269,14 @@ PROJECTS = [
     {"year": "October–November 2019", "client": "Sempha Investments Co. Ltd", "title": "Electrical design services for Sempha Investments", "location": "Malawi", "summary": "Electrical power calculations, equipment selection, single-line diagrams, bills of quantities and design reports."},
     {"year": "October 2018–September 2019", "client": "Malawi Revenue Authority", "title": "Nationwide energy audits, solar backup system design and installation supervision", "location": "Malawi", "summary": "Joint venture with Prism Consultants. FC Consulting Engineers provided the Team Leader for energy audits, solar system design, ESIA and implementation supervision at all 42 stations and ports."},
 ]
+
+FEATURED_PROJECT_INDICES = (6, 7, 2)
+FEATURED_PROJECTS = [
+    {**PROJECTS[index], **PROJECT_MEDIA[index]}
+    for index in FEATURED_PROJECT_INDICES
+]
+PROJECT_CATALOGUE = FEATURED_PROJECTS + [
+    {**project, **PROJECT_MEDIA[index]}
+    for index, project in enumerate(PROJECTS)
+    if index not in FEATURED_PROJECT_INDICES
+]

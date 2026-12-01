@@ -10,6 +10,10 @@
       nav.classList.toggle("is-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      if (open) {
+        const firstLink = nav.querySelector("a");
+        firstLink && firstLink.focus();
+      }
     };
 
     toggle.addEventListener("click", () => {
@@ -23,7 +27,20 @@
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape" && nav.classList.contains("is-open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (nav.classList.contains("is-open") && !nav.contains(event.target) && !toggle.contains(event.target)) {
+        setOpen(false);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 760 && nav.classList.contains("is-open")) setOpen(false);
     });
   }
 
@@ -31,7 +48,9 @@
   const revealItems = document.querySelectorAll(".reveal");
 
   if (revealItems.length) {
-    if ("IntersectionObserver" in window) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if ("IntersectionObserver" in window && !reducedMotion) {
+      document.documentElement.classList.add("motion-ready");
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -62,12 +81,19 @@
       button.addEventListener("click", () => {
         const filter = button.getAttribute("data-filter");
 
-        buttons.forEach((b) => b.classList.toggle("is-active", b === button));
+        buttons.forEach((b) => {
+          b.classList.toggle("is-active", b === button);
+          b.setAttribute("aria-pressed", b === button ? "true" : "false");
+        });
 
+        let visibleCount = 0;
         cards.forEach((card) => {
           const show = filter === "all" || card.getAttribute("data-year") === filter;
           card.classList.toggle("is-hidden", !show);
+          if (show) visibleCount += 1;
         });
+        const count = document.querySelector("[data-project-count]");
+        if (count) count.textContent = `${visibleCount} ${visibleCount === 1 ? "project" : "projects"}`;
       });
     });
   }

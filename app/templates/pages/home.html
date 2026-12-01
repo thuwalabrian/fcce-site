@@ -4,23 +4,25 @@
 
 {% block content %}
 <section class="hero">
-  <div class="hero-media" aria-hidden="true" style="background-image: url('{{ hero_image }}');"></div>
-  <div class="container hero-inner">
-    <p class="eyebrow reveal">FC Consulting Engineers</p>
-    <h1 class="hero-title reveal">An established, duly registered <span class="accent">consulting firm.</span></h1>
-    <p class="hero-lede reveal">With a remarkable track record in conventional energy systems, renewable energy and the environment, FCCE provides high-quality professional consulting services in Malawi and beyond.</p>
-    <div class="hero-actions reveal">
-      <a href="/contact#callback" class="btn btn-primary">Start a project</a>
-      <a href="/services" class="btn btn-ghost">Explore services</a>
-    </div>
+  <div class="hero-media" aria-hidden="true">
+    <img class="hero-image" src="{{ hero_image }}" alt="" fetchpriority="high" decoding="async">
   </div>
-  <div class="hero-mark" aria-hidden="true">THE FUTURE IS GREEN</div>
-  <div class="hero-network" aria-hidden="true">
-    <span class="hero-orbit hero-orbit-one"></span>
-    <span class="hero-orbit hero-orbit-two"></span>
-    <span class="hero-node hero-node-one"></span>
-    <span class="hero-node hero-node-two"></span>
-    <span class="hero-node hero-node-three"></span>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow reveal">Malawi · Southern Africa</p>
+      <h1 class="hero-title reveal">Engineering a <span class="accent">greener future</span> for Malawi.</h1>
+      <p class="hero-lede reveal">Independent energy, electrical and environmental consulting — from early feasibility through design and delivery.</p>
+      <div class="hero-actions reveal">
+        <a href="/contact#callback" class="btn btn-primary">Start a project</a>
+        <a href="/services" class="btn btn-ghost">Explore services</a>
+      </div>
+      <ul class="hero-proof reveal" aria-label="Firm credentials">
+        <li>Established 2016</li>
+        <li>NCIC registered</li>
+        <li>Malawi based</li>
+      </ul>
+    </div>
+    <p class="hero-caption"><span>Energy for lasting progress</span> Local insight. Independent engineering.</p>
   </div>
 </section>
 
@@ -70,8 +72,12 @@
     </div>
     <div class="card-grid">
       {% for service in site.SERVICES[:6] %}
+      {% set media = site.SERVICE_MEDIA[loop.index0] %}
       <a class="service-card reveal" href="/services/{{ service.slug }}">
-        <span class="service-index">0{{ loop.index }}</span>
+        <div class="service-card-media">
+          <img src="{{ media.image }}" alt="{{ media.alt }}" loading="lazy" decoding="async">
+          <span class="service-index">{{ '%02d' | format(loop.index) }}</span>
+        </div>
         <h3>{{ service.title }}</h3>
         <p>{{ service.body }}</p>
         <span class="card-arrow" aria-hidden="true">&rarr;</span>
@@ -88,18 +94,25 @@
   <div class="container">
     <div class="section-head reveal">
       <p class="eyebrow">Selected track record</p>
-      <h2 class="display">Selected projects, 2011–2019.</h2>
+      <h2 class="display">Engineering that moves essential projects forward.</h2>
+      <p class="section-intro">A selection of assignments across island communities, rural energy access and utility-scale development.</p>
     </div>
-    <ul class="project-list">
-      {% for project in site.PROJECTS[:5] %}
-      <li class="project-row reveal">
-        <span class="project-year">{{ project.year }}</span>
-        <span class="project-title">{{ project.title }}</span>
-        <span class="project-client">{{ project.client }}</span>
-        <span class="project-location">{{ project.location }}</span>
-      </li>
+    <div class="featured-project-grid">
+      {% for project in site.FEATURED_PROJECTS %}
+      <article class="featured-project reveal">
+        <div class="featured-project-image">
+          <img src="{{ project.image }}" alt="{{ project.alt }}" loading="lazy" decoding="async">
+          <span>{{ project.category }}</span>
+        </div>
+        <div class="featured-project-copy">
+          <p class="eyebrow">{{ project.year }} <span aria-hidden="true">·</span> {{ project.location }}</p>
+          <h3>{{ project.title }}</h3>
+          <p>{{ project.summary }}</p>
+          <span class="featured-project-client">Client · {{ project.client }}</span>
+        </div>
+      </article>
       {% endfor %}
-    </ul>
+    </div>
     <div class="section-foot reveal">
       <a href="/projects" class="btn btn-ghost">View the full portfolio</a>
     </div>
@@ -112,14 +125,18 @@
       <p class="eyebrow">Firm leadership</p>
       <h2 class="display">Technical leadership behind the advice.</h2>
     </div>
-    <div class="split leadership-summary">
-      <div class="split-lead reveal">
-        <p class="display">A partnership of complementary engineering disciplines.</p>
-      </div>
-      <div class="split-body reveal">
-        <p>FCCE is led by principal engineers with complementary expertise in mechanical and environmental engineering, electrical power and renewable energy.</p>
-        <p>Meet the partners, review their credentials and learn how their experience supports the firm’s work.</p>
-      </div>
+    <p class="leadership-intro reveal">A partnership of complementary engineering disciplines, led by principal engineers with experience across mechanical and environmental engineering, electrical power and renewable energy.</p>
+    <div class="leader-preview-grid">
+      {% for leader in site.LEADERSHIP %}
+      <article class="leader-preview reveal">
+        <img src="{{ leader.image }}" alt="{{ leader.name }}, {{ leader.role }}" loading="lazy" decoding="async">
+        <div>
+          <p class="eyebrow">{{ leader.role }} · {{ leader.experience }}</p>
+          <h3>{{ leader.name }}</h3>
+          <p>{{ leader.focus }}</p>
+        </div>
+      </article>
+      {% endfor %}
     </div>
     <div class="section-foot reveal">
       <a href="/about#leadership" class="btn btn-ghost">Meet the leadership</a>

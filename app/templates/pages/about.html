@@ -47,11 +47,12 @@
     <div class="section-head reveal">
       <p class="eyebrow">Leadership</p>
       <h2 class="display">Led by principal engineers.</h2>
+      <p class="section-intro">Technical direction grounded in local knowledge, professional qualifications and complementary experience.</p>
     </div>
     <div class="leader-grid" id="leadership">
       {% for leader in site.LEADERSHIP %}
       <article class="leader-card reveal">
-        <img class="leader-photo" src="{{ leader.image }}" alt="{{ leader.name }}">
+        <img class="leader-photo" src="{{ leader.image }}" alt="{{ leader.name }}, {{ leader.role }}" loading="lazy" decoding="async">
         <div class="leader-head">
           <h3 class="leader-name">{{ leader.name }}</h3>
           <p class="leader-role">{{ leader.role }} · {{ leader.experience }}</p>

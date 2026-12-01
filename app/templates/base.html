@@ -8,7 +8,7 @@
   <link rel="canonical" href="{{ canonical_url }}">
   <meta name="robots" content="{{ robots|default("index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1") }}">
   <meta name="author" content="FC Consulting Engineers">
-  <meta name="theme-color" content="#1f6f4a">
+  <meta name="theme-color" content="#1c6848">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="FC Consulting Engineers">
@@ -16,7 +16,7 @@
   <meta property="og:description" content="{% block og_description %}{{ self.description() }}{% endblock %}">
   <meta property="og:url" content="{{ canonical_url }}">
   <meta property="og:image" content="{{ social_image_url }}">
-  <meta property="og:image:alt" content="FC Consulting Engineers ? sustainable energy and environmental consulting">
+  <meta property="og:image:alt" content="FC Consulting Engineers — sustainable energy and environmental consulting">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{% block twitter_title %}{{ self.title() }}{% endblock %}">
   <meta name="twitter:description" content="{% block twitter_description %}{{ self.description() }}{% endblock %}">
@@ -31,8 +31,9 @@
   {% block head %}{% endblock %}
 </head>
 <body class="page-{{ page }}">
+  <a class="skip-link" href="#main-content">Skip to content</a>
   {% include "partials/header.html" %}
-  <main>{% block content %}{% endblock %}</main>
+  <main id="main-content" tabindex="-1">{% block content %}{% endblock %}</main>
   {% include "partials/footer.html" %}
   {% include "partials/whatsapp.html" %}
   <script src="/static/js/main.js" defer></script>
