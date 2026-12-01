@@ -205,7 +205,7 @@ p:last-child { margin-bottom: 0; }
   position: absolute;
   z-index: 0;
   inset: 0 0 0 auto;
-  width: 59%;
+  width: 46%;
   overflow: hidden;
   pointer-events: none;
 }
