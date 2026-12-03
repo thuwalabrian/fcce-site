@@ -22,7 +22,7 @@ def test_homepage_has_editorial_hero_featured_work_and_leadership(client):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "Engineering a <span class=\"accent\">greener future</span> for Malawi." in response.text
+    assert "Engineering a <span class=\"accent\">greener future</span> for Africa." in response.text
     assert 'fetchpriority="high"' in response.text
     assert response.text.count('class="featured-project reveal"') == 3
     assert response.text.count('class="leader-preview reveal"') == 2
