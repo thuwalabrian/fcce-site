@@ -20,17 +20,33 @@
   <div class="container">
     <div class="portfolio-toolbar">
       <p class="portfolio-count" data-project-count aria-live="polite">{{ site.PROJECTS | length }} projects</p>
+      <div class="project-controls" data-project-controls hidden>
+        <label class="project-search">
+          <span>Search projects</span>
+          <input type="search" data-project-search placeholder="Project, client or location" autocomplete="off" aria-controls="project-results">
+        </label>
+        <label class="project-category">
+          <span>Project focus</span>
+          <select data-project-category aria-controls="project-results">
+            <option value="all">All project types</option>
+            {% for category in site.PROJECT_CATALOGUE | map(attribute='category') | unique | sort %}
+            <option value="{{ category }}">{{ category }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button class="btn btn-ghost project-reset" type="button" data-clear-project-filters>Clear filters</button>
+      </div>
       <div class="filter-bar" data-filter-bar aria-label="Filter projects by year">
-      <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All projects</button>
-      {% for year in site.PROJECTS | map(attribute='year') | unique | sort(reverse=true) %}
-      <button class="filter-btn" type="button" data-filter="{{ year }}" aria-pressed="false">{{ year }}</button>
-      {% endfor %}
+        <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All years</button>
+        {% for year in site.PROJECTS | map(attribute='year') | unique | sort(reverse=true) %}
+        <button class="filter-btn" type="button" data-filter="{{ year }}" aria-pressed="false">{{ year }}</button>
+        {% endfor %}
       </div>
     </div>
 
-    <div class="project-card-grid" data-project-grid>
+    <div class="project-card-grid" id="project-results" data-project-grid>
       {% for project in site.PROJECT_CATALOGUE %}
-      <article class="project-card reveal{% if project in site.FEATURED_PROJECTS %} project-card-featured{% endif %}" data-year="{{ project.year }}">
+      <article class="project-card reveal{% if project in site.FEATURED_PROJECTS %} project-card-featured{% endif %}" data-year="{{ project.year }}" data-category="{{ project.category }}">
         <div class="project-image">
           <img src="{{ project.image }}" alt="{{ project.alt }}" loading="lazy" decoding="async">
           <span>{{ project.category }}</span>
@@ -39,13 +55,14 @@
           <span class="project-year">{{ project.year }}</span>
           <span class="project-location">{{ project.location }}</span>
         </div>
-        <h3>{{ project.title }}</h3>
+        <h3><a href="/projects/{{ project.slug }}">{{ project.title }}</a></h3>
         <p>{{ project.summary }}</p>
         <span class="project-client">Client · {{ project.client }}</span>
         {% if project.reference %}<span class="project-reference">{{ project.reference }}</span>{% endif %}
       </article>
       {% endfor %}
     </div>
+    <p class="portfolio-empty" data-no-projects hidden>No projects match those filters. Try a different search or clear the filters.</p>
   </div>
 </section>
 

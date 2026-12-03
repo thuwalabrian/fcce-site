@@ -1,5 +1,7 @@
 """Single source of truth for all FCCE site content."""
 
+import re
+
 SITE_NAME = "FC Consulting Engineers"
 SITE_SHORT = "FCCE"
 TAGLINE = "Sustainable energy creation"
@@ -254,12 +256,12 @@ CLIENTS = [
 PROJECTS = [
     {"year": "2011–2013", "client": "World Vision", "title": "Maintenance and sustainability assessment of the Malawi World Vision–Danone water supply project", "location": "Zomba and Mzimba, Malawi", "summary": "Maintenance and sustainability assessments of water supply systems powered by photovoltaic solar water pumps."},
     {"year": "2011–2012", "client": "World Vision Malawi", "title": "Sustainability assessment and redesign of solar-powered community water supply systems", "location": "Zomba and Mzimba, Malawi", "summary": "Assessment of solar-powered community water supply systems and development of redesign solutions to improve performance and long-term operation."},
-    {"year": "2013–2018", "client": "GEBIS Energy", "title": "Development of a 10 MW waste-to-energy power plant", "location": "Malawi", "summary": "Technical and economic feasibility assessments, environmental studies and financial modelling, including support for Power Purchase Agreement negotiations."},
+    {"year": "2013–2018", "client": "GEBIS Energy", "title": "Development of a 10 MW waste-to-energy power plant", "location": "Malawi", "summary": "Technical and economic feasibility assessments, environmental studies and financial modelling, including support for Power Purchase Agreement negotiations.", "scope_items": ["Technical and economic feasibility assessments", "Environmental studies", "Financial modelling", "Support for Power Purchase Agreement negotiations"]},
     {"year": "2014", "client": "World Vision", "title": "Design of a solar-powered water supply system in Dedza", "location": "Dedza, Malawi", "summary": "Design of a solar-powered water supply system and preparation of the schedule of materials required for implementation."},
     {"year": "2015", "client": "Malawi Energy Regulatory Authority", "title": "Power sector regulation and policy analysis", "location": "Malawi", "summary": "Analysis of Malawi’s power sector, focusing on regulatory and policy matters."},
     {"year": "2016", "client": "Oxfam Malawi", "title": "Review of Malawi’s energy policy and legal framework", "location": "Malawi", "summary": "Examination of Malawi’s energy policy and legal framework, identifying gaps and proposing possible solutions."},
-    {"year": "2016–2018", "client": "Electricity Generation Company of Malawi", "title": "Development of solar power plants for Likoma and Chizumulu Islands", "location": "Likoma and Chizumulu Islands, Malawi", "summary": "Technical and economic feasibility assessments, engineering design, financial modelling and environmental studies for a 1 MW Likoma Island plant and a 500 kW Chizumulu Island plant."},
-    {"year": "2017", "client": "Community Energy Malawi", "title": "Design of an 80 kW solar photovoltaic microgrid for Sitolo Village", "location": "Sitolo Village, Malawi", "summary": "Engineering design, financial modelling and an environmental scoping study for an 80 kW solar photovoltaic microgrid."},
+    {"year": "2016–2018", "client": "Electricity Generation Company of Malawi", "title": "Development of solar power plants for Likoma and Chizumulu Islands", "location": "Likoma and Chizumulu Islands, Malawi", "summary": "Technical and economic feasibility assessments, engineering design, financial modelling and environmental studies for a 1 MW Likoma Island plant and a 500 kW Chizumulu Island plant.", "scope_items": ["Technical and economic feasibility assessments", "Engineering design", "Financial modelling", "Environmental studies", "1 MW plant for Likoma Island", "500 kW plant for Chizumulu Island"]},
+    {"year": "2017", "client": "Community Energy Malawi", "title": "Design of an 80 kW solar photovoltaic microgrid for Sitolo Village", "location": "Sitolo Village, Malawi", "summary": "Engineering design, financial modelling and an environmental scoping study for an 80 kW solar photovoltaic microgrid.", "scope_items": ["Engineering design", "Financial modelling", "Environmental scoping study", "80 kW solar photovoltaic microgrid"]},
     {"year": "2017", "client": "Practical Action Southern Africa", "title": "Mid-term review of solar microgrid projects in Zimbabwe and Malawi", "location": "Zimbabwe and Malawi", "summary": "Mid-term review of solar microgrid projects ranging from 25 kW to 100 kW under the Sustainable Energy for Rural Communities programme."},
     {"year": "May–June 2017", "client": "Practical Action Southern Africa", "title": "Evaluation of the Sustainable Energy for Rural Communities programme", "location": "Zimbabwe and Malawi", "summary": "Mid-term evaluation of mini-grid-based sustainable energy projects implemented under the Sustainable Energy for Rural Communities (SE4RC) programme."},
     {"year": "2018", "client": "M & E Consulting Engineers", "title": "Review and redesign of the photovoltaic system at the Malawi Energy Regulatory Authority House", "location": "Malawi", "summary": "Review and redesign of the photovoltaic solar power system at the Malawi Energy Regulatory Authority House, with a stated capacity of 72.8 kW."},
@@ -271,12 +273,18 @@ PROJECTS = [
 ]
 
 FEATURED_PROJECT_INDICES = (6, 7, 2)
+
+
+def _project_slug(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+
+
 FEATURED_PROJECTS = [
-    {**PROJECTS[index], **PROJECT_MEDIA[index]}
+    {**PROJECTS[index], **PROJECT_MEDIA[index], "slug": _project_slug(PROJECTS[index]["title"])}
     for index in FEATURED_PROJECT_INDICES
 ]
 PROJECT_CATALOGUE = FEATURED_PROJECTS + [
-    {**project, **PROJECT_MEDIA[index]}
+    {**project, **PROJECT_MEDIA[index], "slug": _project_slug(project["title"])}
     for index, project in enumerate(PROJECTS)
     if index not in FEATURED_PROJECT_INDICES
 ]

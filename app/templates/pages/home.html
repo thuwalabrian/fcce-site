@@ -106,7 +106,7 @@
         </div>
         <div class="featured-project-copy">
           <p class="eyebrow">{{ project.year }} <span aria-hidden="true">·</span> {{ project.location }}</p>
-          <h3>{{ project.title }}</h3>
+          <h3><a href="/projects/{{ project.slug }}">{{ project.title }}</a></h3>
           <p>{{ project.summary }}</p>
           <span class="featured-project-client">Client · {{ project.client }}</span>
         </div>

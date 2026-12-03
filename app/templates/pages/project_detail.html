@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }} — Projects — FC Consulting Engineers{% endblock %}
+{% block description %}{{ project.summary }}{% endblock %}
+
+{% block content %}
+<section class="page-hero project-profile-hero">
+  <div class="container">
+    <p class="eyebrow reveal"><a href="/projects" class="breadcrumb-link">Projects</a> / {{ project.category }}</p>
+    <h1 class="page-title reveal">{{ project.title }}</h1>
+    <figure class="project-profile-figure reveal">
+      <img class="project-profile-image" src="{{ project.image }}" alt="Illustrative image: {{ project.alt }}" fetchpriority="high" decoding="async">
+      <figcaption>Illustrative image; project details are based on the recorded assignment.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container project-detail-layout">
+    <div class="project-detail-summary reveal">
+      <p class="eyebrow">Project summary</p>
+      <h2 class="display">The assignment</h2>
+      <p>{{ project.summary }}</p>
+      {% if project.scope_items %}
+      <div class="project-scope">
+        <h3>Documented scope</h3>
+        <ul>
+          {% for item in project.scope_items %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+    <aside class="project-facts reveal" aria-labelledby="project-facts-title">
+      <h2 id="project-facts-title">Project details</h2>
+      <dl>
+        <div>
+          <dt>Client</dt>
+          <dd>{{ project.client }}</dd>
+        </div>
+        <div>
+          <dt>Location</dt>
+          <dd>{{ project.location }}</dd>
+        </div>
+        <div>
+          <dt>Period</dt>
+          <dd>{{ project.year }}</dd>
+        </div>
+        <div>
+          <dt>Focus</dt>
+          <dd>{{ project.category }}</dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container cta-inner">
+    <h2 class="cta-title">Planning a similar project?</h2>
+    <p class="cta-body">Talk to our team about your engineering, energy or environmental requirements.</p>
+    <div class="cta-actions">
+      <a href="/contact#callback" class="btn btn-primary">Discuss your project</a>
+      <a href="/projects" class="btn btn-ghost">Back to all projects</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

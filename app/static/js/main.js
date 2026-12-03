@@ -11,8 +11,11 @@
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
       if (open) {
-        const firstLink = nav.querySelector("a");
-        firstLink && firstLink.focus();
+        window.requestAnimationFrame(() => {
+          if (!nav.classList.contains("is-open")) return;
+          const firstLink = nav.querySelector("a");
+          firstLink && firstLink.focus();
+        });
       }
     };
 
@@ -76,26 +79,64 @@
   if (filterBar && projectGrid) {
     const buttons = filterBar.querySelectorAll("[data-filter]");
     const cards = projectGrid.querySelectorAll("[data-year]");
+    const controls = document.querySelector("[data-project-controls]");
+    const search = document.querySelector("[data-project-search]");
+    const category = document.querySelector("[data-project-category]");
+    const clearButton = document.querySelector("[data-clear-project-filters]");
+    const emptyState = document.querySelector("[data-no-projects]");
+    let activeYear = "all";
+
+    const updateProjects = () => {
+      const query = search ? search.value.trim().toLowerCase() : "";
+      const selectedCategory = category ? category.value : "all";
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const matchesYear = activeYear === "all" || card.getAttribute("data-year") === activeYear;
+        const matchesCategory = selectedCategory === "all" || card.getAttribute("data-category") === selectedCategory;
+        const matchesSearch = !query || card.textContent.toLowerCase().includes(query);
+        const show = matchesYear && matchesCategory && matchesSearch;
+        card.classList.toggle("is-hidden", !show);
+        if (show) visibleCount += 1;
+      });
+
+      if (emptyState) emptyState.hidden = visibleCount > 0;
+      if (clearButton) clearButton.hidden = activeYear === "all" && selectedCategory === "all" && !query;
+      const count = document.querySelector("[data-project-count]");
+      if (count) count.textContent = `${visibleCount} ${visibleCount === 1 ? "project" : "projects"}`;
+    };
 
     buttons.forEach((button) => {
       button.addEventListener("click", () => {
-        const filter = button.getAttribute("data-filter");
-
-        buttons.forEach((b) => {
-          b.classList.toggle("is-active", b === button);
-          b.setAttribute("aria-pressed", b === button ? "true" : "false");
+        activeYear = button.getAttribute("data-filter") || "all";
+        buttons.forEach((item) => {
+          const isActive = item === button;
+          item.classList.toggle("is-active", isActive);
+          item.setAttribute("aria-pressed", isActive ? "true" : "false");
         });
-
-        let visibleCount = 0;
-        cards.forEach((card) => {
-          const show = filter === "all" || card.getAttribute("data-year") === filter;
-          card.classList.toggle("is-hidden", !show);
-          if (show) visibleCount += 1;
-        });
-        const count = document.querySelector("[data-project-count]");
-        if (count) count.textContent = `${visibleCount} ${visibleCount === 1 ? "project" : "projects"}`;
+        updateProjects();
       });
     });
+
+    if (search) search.addEventListener("input", updateProjects);
+    if (category) category.addEventListener("change", updateProjects);
+    if (clearButton) {
+      clearButton.addEventListener("click", () => {
+        activeYear = "all";
+        if (search) search.value = "";
+        if (category) category.value = "all";
+        buttons.forEach((button) => {
+          const isActive = button.getAttribute("data-filter") === "all";
+          button.classList.toggle("is-active", isActive);
+          button.setAttribute("aria-pressed", isActive ? "true" : "false");
+        });
+        updateProjects();
+        if (search) search.focus();
+      });
+    }
+
+    if (controls) controls.hidden = false;
+    updateProjects();
   }
 
   // ---------- Contact form (progressive enhancement) ----------
@@ -103,6 +144,12 @@
 
   if (form) {
     const status = form.querySelector("[data-form-status]");
+    const stepStatus = form.querySelector("[data-form-step-status]");
+    const steps = Array.from(form.querySelectorAll("[data-form-step]"));
+    const backButton = form.querySelector("[data-form-back]");
+    const nextButton = form.querySelector("[data-form-next]");
+    const submitButton = form.querySelector("[data-form-submit]");
+    let currentStep = 0;
 
     const setStatus = (message, isError) => {
       if (!status) return;
@@ -110,8 +157,54 @@
       status.classList.toggle("is-error", Boolean(isError));
     };
 
+    const showStep = (index, moveFocus) => {
+      currentStep = index;
+      steps.forEach((step, stepIndex) => {
+        step.hidden = stepIndex !== currentStep;
+      });
+      if (backButton) backButton.hidden = currentStep === 0;
+      if (nextButton) nextButton.hidden = currentStep === steps.length - 1;
+      if (submitButton) submitButton.hidden = currentStep !== steps.length - 1;
+      if (stepStatus) stepStatus.textContent = `Step ${currentStep + 1} of ${steps.length}: ${steps[currentStep].querySelector("[data-step-title]").textContent.replace(/^\d+\.\s*/, "")}`;
+      if (moveFocus) steps[currentStep].querySelector("[data-step-title]").focus();
+    };
+
+    const validateCurrentStep = () => {
+      const fields = steps[currentStep].querySelectorAll("input, select, textarea");
+      for (const field of fields) {
+        if (!field.checkValidity()) {
+          setStatus(field.validationMessage, true);
+          field.reportValidity();
+          field.focus();
+          return false;
+        }
+      }
+      setStatus("", false);
+      return true;
+    };
+
+    if (steps.length) {
+      if (stepStatus) stepStatus.hidden = false;
+      showStep(0, false);
+
+      if (nextButton) {
+        nextButton.addEventListener("click", () => {
+          if (validateCurrentStep()) showStep(Math.min(currentStep + 1, steps.length - 1), true);
+        });
+      }
+      if (backButton) {
+        backButton.addEventListener("click", () => showStep(Math.max(currentStep - 1, 0), true));
+      }
+    }
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+
+      if (steps.length && currentStep < steps.length - 1) {
+        if (validateCurrentStep()) showStep(currentStep + 1, true);
+        return;
+      }
+      if (steps.length && !validateCurrentStep()) return;
 
       const name = form.querySelector("#name");
       const email = form.querySelector("#email");
@@ -136,7 +229,6 @@
         return;
       }
 
-      const submitButton = form.querySelector("button[type='submit']");
       if (submitButton) {
         submitButton.disabled = true;
         submitButton.textContent = "Sending...";

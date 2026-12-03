@@ -181,6 +181,22 @@ async def projects(request: Request):
     })
 
 
+@app.get("/projects/{slug}", response_class=HTMLResponse)
+async def project_detail(request: Request, slug: str):
+    project = next((item for item in content.PROJECT_CATALOGUE if item["slug"] == slug), None)
+    if project is None:
+        return render(request, "pages/not_found.html", page="404", status_code=404, robots="noindex,nofollow")
+
+    site_url = get_site_url(request)
+    return render(request, "pages/project_detail.html", page="projects", project=project, structured_data={
+        "@context": "https://schema.org",
+        "@graph": [
+            organization_schema(site_url),
+            breadcrumb_schema(site_url, project["title"], "/projects/" + slug),
+        ],
+    })
+
+
 @app.get("/contact", response_class=HTMLResponse)
 async def contact(request: Request):
     sent = request.query_params.get("sent") == "1"
@@ -205,6 +221,7 @@ async def sitemap(request: Request):
     site_url = get_site_url(request)
     urls = ["/", "/about", "/services", "/projects", "/contact"]
     urls.extend("/services/" + service["slug"] for service in content.SERVICES)
+    urls.extend("/projects/" + project["slug"] for project in content.PROJECT_CATALOGUE)
     entries = []
     for path in urls:
         priority = "1.0" if path == "/" else ("0.9" if path in ("/services", "/projects") else "0.8")

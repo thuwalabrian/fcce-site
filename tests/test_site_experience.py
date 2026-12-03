@@ -35,6 +35,41 @@ def test_project_portfolio_renders_all_projects_with_filter_accessibility(client
     assert response.text.count("project-card-featured") == 3
     assert 'data-filter="all" aria-pressed="true"' in response.text
     assert 'data-project-count aria-live="polite">16 projects' in response.text
+    assert 'type="search" data-project-search' in response.text
+    assert 'data-project-category aria-controls="project-results"' in response.text
+    assert 'data-category="Solar microgrid"' in response.text
+    assert 'data-no-projects hidden' in response.text
+    assert 'href="/projects/design-of-an-80-kw-solar-photovoltaic-microgrid-for-sitolo-village"' in response.text
+
+
+def test_project_profile_uses_catalogue_facts_and_is_in_sitemap(client):
+    slug = "design-of-an-80-kw-solar-photovoltaic-microgrid-for-sitolo-village"
+    response = client.get(f"/projects/{slug}")
+    sitemap = client.get("/sitemap.xml")
+
+    assert response.status_code == 200
+    assert "Design of an 80 kW solar photovoltaic microgrid for Sitolo Village" in response.text
+    assert "Community Energy Malawi" in response.text
+    assert "Sitolo Village, Malawi" in response.text
+    assert "Documented scope" in response.text
+    assert "Environmental scoping study" in response.text
+    assert "Illustrative image;" in response.text
+    assert f"<loc>http://testserver/projects/{slug}</loc>" in sitemap.text
+    assert client.get("/projects/not-a-real-project").status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("slug", "scope_item"),
+    [
+        ("development-of-solar-power-plants-for-likoma-and-chizumulu-islands", "1 MW plant for Likoma Island"),
+        ("development-of-a-10-mw-waste-to-energy-power-plant", "Support for Power Purchase Agreement negotiations"),
+    ],
+)
+def test_featured_project_profiles_show_only_documented_scope(client, slug, scope_item):
+    response = client.get(f"/projects/{slug}")
+
+    assert response.status_code == 200
+    assert scope_item in response.text
 
 
 def test_callback_form_keeps_the_request_simple_and_accessible(client):
@@ -44,3 +79,14 @@ def test_callback_form_keeps_the_request_simple_and_accessible(client):
     assert 'id="form-status" role="status" aria-live="polite"' in response.text
     assert 'aria-describedby="message-hint"' in response.text
     assert not re.search(r'name="(?:address|city|country)"', response.text)
+    assert response.text.count("data-form-step aria-labelledby=") == 2
+    assert 'data-form-next hidden' in response.text
+    assert 'data-form-submit' in response.text
+
+
+def test_service_discussion_prefills_the_callback_service(client):
+    service_response = client.get("/services/system-design")
+    contact_response = client.get("/contact?service=system-design")
+
+    assert 'href="/contact?service=system-design#callback"' in service_response.text
+    assert '<option value="system-design" selected>System design</option>' in contact_response.text
