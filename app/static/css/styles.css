@@ -1338,7 +1338,7 @@ html { scroll-padding-top: var(--header-h); }
 
 .btn-primary {
   background-color: #0e3a28;
-  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+  background-image: linear-gradient(#ffffff38, #ffffff38);
   background-repeat: no-repeat;
   background-position: left center;
   background-size: 18% 100%;
@@ -1352,7 +1352,7 @@ html { scroll-padding-top: var(--header-h); }
 .site-header.is-overlay:not(.is-scrolled) .nav-cta {
   background-color: var(--lime);
   color: var(--hero);
-  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  background-image: linear-gradient(#ffffff66, #ffffff66);
   background-size: 16% 100%;
 }
 .hero .btn-primary:hover,
@@ -1562,6 +1562,9 @@ body.page-home main { position: relative; }
   50% { box-shadow: 0 0 0 9px rgba(215, 232, 176, 0.08), 0 0 18px rgba(215, 232, 176, 0.95); }
 }
 
+@media (max-width: 760px) {
+  .energy-line, .energy-node { display: none; }
+}
 @media (max-width: 980px) {
   .map-board { grid-template-columns: 1fr; }
   .africa-overview { max-height: 220px; }
