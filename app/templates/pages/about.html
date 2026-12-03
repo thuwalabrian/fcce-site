@@ -11,6 +11,17 @@
   </div>
 </section>
 
+<section class="stats-band" aria-label="Firm at a glance">
+  <div class="container stats-grid">
+    {% for stat in site.STATS %}
+    <div class="stat reveal">
+      <span class="stat-value" data-count="{{ stat.value }}">{{ stat.value }}</span>
+      <span class="stat-label">{{ stat.label }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
 <section class="section">
   <div class="container split">
     <div class="split-lead reveal">

@@ -12,6 +12,7 @@ from app.main import app
 def client(tmp_path, monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.delenv("POSTGRES_URL", raising=False)
+    monkeypatch.delenv("FCCE_SITE_URL", raising=False)
     monkeypatch.setenv("FCCE_DB_PATH", str(tmp_path / "site.db"))
     with TestClient(app) as test_client:
         yield test_client

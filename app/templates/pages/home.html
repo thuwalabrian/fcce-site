@@ -13,7 +13,7 @@
       <h1 class="hero-title reveal">Engineering a <span class="accent">greener future</span> for Malawi.</h1>
       <p class="hero-lede reveal">Independent energy, electrical and environmental consulting — from early feasibility through design and delivery.</p>
       <div class="hero-actions reveal">
-        <a href="/contact#callback" class="btn btn-primary">Start a project</a>
+        <a href="/contact#callback" class="btn btn-primary">Start a project <span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
         <a href="/services" class="btn btn-ghost">Explore services</a>
       </div>
       <ul class="hero-proof reveal" aria-label="Firm credentials">
@@ -26,7 +26,18 @@
   </div>
 </section>
 
-<section class="firm-band">
+<section class="stats-band" aria-label="Firm at a glance">
+  <div class="container stats-grid">
+    {% for stat in site.STATS %}
+    <div class="stat reveal">
+      <span class="stat-value" data-count="{{ stat.value }}">{{ stat.value }}</span>
+      <span class="stat-label">{{ stat.label }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="firm-band" id="firm-overview">
   <div class="container firm-band-inner reveal">
     <p>FCCE focuses on <strong>conventional energy systems</strong>, <strong>renewable energy</strong> and the <strong>environment</strong>.</p>
     <p>Registered in Malawi with the <strong>National Construction Industry Council (NCIC)</strong> and relevant professional authorities.</p>
@@ -90,6 +101,21 @@
   </div>
 </section>
 
+<div class="marquee">
+  <div class="marquee-track">
+    <div class="marquee-group">
+      {% for service in site.SERVICES %}
+      <span>{{ service.title }}</span>
+      {% endfor %}
+    </div>
+    <div class="marquee-group" aria-hidden="true">
+      {% for service in site.SERVICES %}
+      <span>{{ service.title }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
 <section class="section">
   <div class="container">
     <div class="section-head reveal">
@@ -149,7 +175,7 @@
     <h2 class="cta-title">Have a project in mind?</h2>
     <p class="cta-body">Tell us what you are planning — feasibility, design, review or delivery. We’ll tell you how we can help.</p>
     <div class="cta-actions">
-      <a href="/contact#callback" class="btn btn-primary">Request a callback</a>
+      <a href="/contact#callback" class="btn btn-primary">Request a callback <span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
       <a href="https://wa.me/{{ offices[0].whatsapp }}" target="_blank" rel="noopener" class="btn btn-ghost">WhatsApp us</a>
     </div>
   </div>

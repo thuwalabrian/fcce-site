@@ -11,7 +11,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section sheet">
   <div class="container contact-grid">
     <div class="contact-offices reveal">
       <h2 class="display">Our offices</h2>
@@ -39,6 +39,10 @@
     <div class="contact-form-wrap reveal" id="callback">
       <h2 class="display">Request a callback</h2>
       <p class="form-lede">Share the essentials and our team will get back to you within one working day. You can leave optional fields blank.</p>
+      <ol class="form-progress" data-form-progress>
+        <li class="is-current">Project</li>
+        <li>Details</li>
+      </ol>
       {% if sent %}<p class="form-success">Thank you — your request has been received. We’ll be in touch within one working day.</p>{% endif %}
       {% if form_error %}<p class="form-status is-error">Please check the form and try again.</p>{% endif %}
       {% if rate_limited %}<p class="form-status is-error">Too many requests. Please wait 15 minutes before trying again.</p>{% endif %}

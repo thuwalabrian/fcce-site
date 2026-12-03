@@ -11,17 +11,21 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section sheet">
   <div class="container">
+    <div class="service-filter-head">
+      <p class="portfolio-count" data-service-count aria-live="polite">{{ site.SERVICES | length }} services</p>
+      <button type="button" class="text-link service-filter-reset is-active" data-service-filter="all" aria-pressed="true">Show all</button>
+    </div>
     <div class="service-groups">
       {% for group in site.SERVICE_GROUPS %}
-      <article class="service-group reveal">
-        <span class="service-group-dot"></span>
+      <button type="button" class="service-group reveal" data-service-filter="{{ group.anchor }}" aria-pressed="false">
+        <span class="service-group-dot" aria-hidden="true"></span>
         <span>
           <strong>{{ group.title }}</strong>
           <small>{{ group.body }}</small>
         </span>
-      </article>
+      </button>
       {% endfor %}
     </div>
     <div class="card-grid card-grid-3" id="service-catalogue">
@@ -29,7 +33,7 @@
       {% set media = site.SERVICE_MEDIA[loop.index0] %}
       <a class="service-card reveal" href="/services/{{ service.slug }}" data-service-group="{% if loop.index <= 8 %}energy{% elif loop.index <= 14 %}renewable{% elif loop.index <= 18 %}environment{% else %}delivery{% endif %}">
         <div class="service-card-media">
-          <img src="{{ media.image }}" alt="{{ media.alt }}" loading="lazy">
+          <img src="{{ media.image }}" alt="{{ media.alt }}" loading="lazy" decoding="async">
           <span class="service-index">{{ '%02d' | format(loop.index) }}</span>
         </div>
         <h3>{{ service.title }}</h3>
@@ -38,6 +42,7 @@
       </a>
       {% endfor %}
     </div>
+    <p class="portfolio-empty" data-no-services hidden>No services match that practice area.</p>
   </div>
 </section>
 
