@@ -4,19 +4,27 @@
 
 {% block content %}
 <section class="page-hero">
-  <div class="container">
-    <p class="eyebrow reveal">Previous projects</p>
-    <h1 class="page-title reveal">A track record across <span class="accent">Malawi and Southern Africa.</span></h1>
-    <p class="page-lede reveal">Sixteen documented assignments between 2011 and 2019 — from water systems and energy policy to solar microgrids, utility-scale plants and waste-to-energy.</p>
-    <div class="portfolio-metrics reveal" aria-label="Portfolio overview">
-      <span><strong>{{ site.PROJECTS | length }}</strong> documented projects</span>
-      <span><strong>2011–2019</strong> years represented</span>
-      <span><strong>Malawi</strong> and the region</span>
+  <div class="container projects-hero-grid">
+    <div>
+      <p class="eyebrow reveal">Previous projects</p>
+      <h1 class="page-title reveal">A track record across <span class="accent">Malawi and Southern Africa.</span></h1>
+      <p class="page-lede reveal">Sixteen documented assignments between 2011 and 2019 — from water systems and energy policy to solar microgrids, utility-scale plants and waste-to-energy.</p>
+      <div class="portfolio-metrics reveal" aria-label="Portfolio overview">
+        <span><strong>{{ site.PROJECTS | length }}</strong> documented projects</span>
+        <span><strong>2011–2019</strong> years represented</span>
+        <span><strong>Malawi</strong> and the region</span>
+      </div>
     </div>
+    {% set spotlight = site.FEATURED_PROJECTS[0] %}
+    <a class="projects-hero-card reveal" href="/projects/{{ spotlight.slug }}">
+      <img src="{{ spotlight.image }}" alt="{{ spotlight.alt }}" fetchpriority="high" decoding="async">
+      <span>{{ spotlight.category }}</span>
+      <strong>{{ spotlight.title }}</strong>
+    </a>
   </div>
 </section>
 
-<section class="section">
+<section class="section sheet">
   <div class="container">
     <div class="portfolio-toolbar">
       <p class="portfolio-count" data-project-count aria-live="polite">{{ site.PROJECTS | length }} projects</p>

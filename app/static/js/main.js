@@ -6,10 +6,19 @@
   const nav = document.querySelector("[data-nav]");
 
   if (toggle && nav) {
+    const setPageInert = (open) => {
+      document.querySelectorAll("main, .site-footer, .whatsapp-fab").forEach((el) => {
+        if (open) el.setAttribute("inert", "");
+        else el.removeAttribute("inert");
+      });
+    };
+
     const setOpen = (open) => {
       nav.classList.toggle("is-open", open);
+      document.body.classList.toggle("nav-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      setPageInert(open);
       if (open) {
         window.requestAnimationFrame(() => {
           if (!nav.classList.contains("is-open")) return;
@@ -34,6 +43,18 @@
         setOpen(false);
         toggle.focus();
       }
+      if (event.key === "Tab" && nav.classList.contains("is-open")) {
+        const focusable = [toggle, ...nav.querySelectorAll("a, button")];
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     });
 
     document.addEventListener("click", (event) => {
@@ -43,7 +64,96 @@
     });
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 760 && nav.classList.contains("is-open")) setOpen(false);
+      if (window.innerWidth > 980 && nav.classList.contains("is-open")) setOpen(false);
+    });
+  }
+
+  // ---------- Header, reading progress, stat count-up ----------
+  const header = document.querySelector("[data-header]");
+  const progress = document.querySelector("[data-scroll-progress]");
+  const hasDarkHero = document.querySelector(".hero, .page-hero");
+
+  const onScroll = () => {
+    const y = window.scrollY || document.documentElement.scrollTop;
+    if (header) {
+      header.classList.toggle("is-scrolled", y > 12);
+      header.classList.toggle("is-overlay", Boolean(hasDarkHero));
+    }
+    if (progress) {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const value = scrollable > 0 ? Math.min(100, Math.round((y / scrollable) * 100)) : 0;
+      progress.style.width = value + "%";
+      progress.setAttribute("aria-valuenow", String(value));
+    }
+  };
+
+  if (header || progress) {
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  const countNodes = document.querySelectorAll("[data-count]");
+  if (countNodes.length) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const runCount = (node) => {
+      const raw = node.getAttribute("data-count") || "";
+      const match = raw.match(/^(\d+)(.*)$/);
+      if (!match || reducedMotion) {
+        node.textContent = raw;
+        return;
+      }
+      const target = Number(match[1]);
+      const suffix = match[2];
+      const start = performance.now();
+      const duration = 900;
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        node.textContent = String(Math.round(target * eased)) + suffix;
+        if (t < 1) window.requestAnimationFrame(tick);
+      };
+      window.requestAnimationFrame(tick);
+    };
+
+    if ("IntersectionObserver" in window && !reducedMotion) {
+      const countObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          runCount(entry.target);
+          countObserver.unobserve(entry.target);
+        });
+      }, { threshold: 0.5 });
+      countNodes.forEach((node) => countObserver.observe(node));
+    }
+  }
+
+  const serviceButtons = document.querySelectorAll("[data-service-filter]");
+  const serviceCards = document.querySelectorAll("[data-service-group]");
+  if (serviceButtons.length && serviceCards.length) {
+    const serviceEmpty = document.querySelector("[data-no-services]");
+    const serviceCount = document.querySelector("[data-service-count]");
+    const applyServiceFilter = (filter) => {
+      let visible = 0;
+      serviceCards.forEach((card) => {
+        const show = filter === "all" || card.getAttribute("data-service-group") === filter;
+        card.classList.toggle("is-hidden", !show);
+        if (show) visible += 1;
+      });
+      serviceButtons.forEach((button) => {
+        const active = button.getAttribute("data-service-filter") === filter;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      if (serviceEmpty) serviceEmpty.hidden = visible > 0;
+      if (serviceCount) serviceCount.textContent = visible + " " + (visible === 1 ? "service" : "services");
+    };
+
+    serviceButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const filter = button.getAttribute("data-service-filter") || "all";
+        const alreadyOn = button.getAttribute("aria-pressed") === "true" && filter !== "all";
+        applyServiceFilter(alreadyOn ? "all" : filter);
+      });
     });
   }
 
@@ -166,6 +276,10 @@
       if (nextButton) nextButton.hidden = currentStep === steps.length - 1;
       if (submitButton) submitButton.hidden = currentStep !== steps.length - 1;
       if (stepStatus) stepStatus.textContent = `Step ${currentStep + 1} of ${steps.length}: ${steps[currentStep].querySelector("[data-step-title]").textContent.replace(/^\d+\.\s*/, "")}`;
+      form.querySelectorAll("[data-form-progress] li").forEach((item, itemIndex) => {
+        item.classList.toggle("is-current", itemIndex === currentStep);
+        item.classList.toggle("is-complete", itemIndex < currentStep);
+      });
       if (moveFocus) steps[currentStep].querySelector("[data-step-title]").focus();
     };
 

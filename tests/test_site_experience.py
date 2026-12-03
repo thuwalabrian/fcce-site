@@ -12,6 +12,7 @@ from app.main import app
 def client(tmp_path, monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.delenv("POSTGRES_URL", raising=False)
+    monkeypatch.delenv("FCCE_SITE_URL", raising=False)
     monkeypatch.setenv("FCCE_DB_PATH", str(tmp_path / "site.db"))
     with TestClient(app) as test_client:
         yield test_client
@@ -21,7 +22,7 @@ def test_homepage_has_editorial_hero_featured_work_and_leadership(client):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "Engineering a <span class=\"accent\">greener future</span> for Malawi." in response.text
+    assert "Engineering a <span class=\"accent\">greener future</span> for Africa." in response.text
     assert 'fetchpriority="high"' in response.text
     assert response.text.count('class="featured-project reveal"') == 3
     assert response.text.count('class="leader-preview reveal"') == 2

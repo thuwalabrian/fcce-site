@@ -9,16 +9,20 @@
     {% set ns.media = site.SERVICE_MEDIA[loop.index0] %}
   {% endif %}
 {% endfor %}
-<section class="page-hero service-detail-hero{% if ns.media %} has-media{% endif %}">
-  {% if ns.media %}<div class="service-detail-media" style="background-image: url('{{ ns.media.image }}');" aria-label="{{ ns.media.alt }}"></div>{% endif %}
+<section class="page-hero service-detail-hero">
   <div class="container">
-    <p class="eyebrow reveal"><a href="/services" class="breadcrumb-link">Services</a> / {{ service.title }}</p>
-    <h1 class="page-title reveal">{{ service.title }}</h1>
-    <p class="page-lede reveal">{{ service.body }}</p>
+    <div>
+      <p class="eyebrow reveal"><a href="/services" class="breadcrumb-link">Services</a> / {{ service.title }}</p>
+      <h1 class="page-title reveal">{{ service.title }}</h1>
+      <p class="page-lede reveal">{{ service.body }}</p>
+    </div>
+    {% if ns.media %}
+    <img class="service-detail-photo reveal" src="{{ ns.media.image }}" alt="{{ ns.media.alt }}" fetchpriority="high" decoding="async">
+    {% endif %}
   </div>
 </section>
 
-<section class="section">
+<section class="section sheet">
   <div class="container split">
     <div class="split-lead reveal">
       <p class="eyebrow">What this involves</p>
