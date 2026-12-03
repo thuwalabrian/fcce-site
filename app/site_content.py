@@ -288,3 +288,109 @@ PROJECT_CATALOGUE = FEATURED_PROJECTS + [
     for index, project in enumerate(PROJECTS)
     if index not in FEATURED_PROJECT_INDICES
 ]
+
+# Simplified continent outline in the same projection as the project pins.
+# Places below are named in the project record; coordinates locate those names,
+# they do not add assignments.
+AFRICA_PATH = (
+    "M25.9,165.4 L32.9,121.6 L58.8,91.5 L88.2,56.4 L119.4,23.4 L160.0,17.5 "
+    "L200.6,10.7 L257.7,8.8 L269.8,40.9 L261.2,66.2 L285.4,54.5 L345.9,52.5 "
+    "L390.9,62.3 L454.9,65.2 L472.2,102.2 L477.4,141.1 L494.7,180.0 L523.2,218.9 "
+    "L546.6,249.1 L588.1,257.8 L615.8,254.9 L607.1,282.2 L575.1,306.5 L551.8,348.3 "
+    "L534.5,384.3 L529.3,433.0 L515.5,469.0 L522.4,510.8 L493.0,544.9 L479.1,585.7 "
+    "L457.5,624.6 L425.5,677.2 L394.4,699.6 L347.7,708.3 L332.1,700.5 L326.9,676.2 "
+    "L316.5,647.0 L295.8,585.7 L278.5,537.1 L273.3,471.9 L288.9,452.4 L280.2,423.2 "
+    "L256.0,381.4 L252.5,346.4 L245.6,326.9 L209.3,315.2 L160.0,323.0 L131.5,319.1 "
+    "L105.5,325.0 L89.9,307.5 L55.4,289.9 L32.9,251.0 L27.7,227.7 L31.1,206.3 L25.9,165.4 Z"
+)
+AFRICA_VIEWBOX = "0 0 640 720"
+# Local map of Malawi, where every named project place in the record sits.
+MALAWI_VIEWBOX = "0 0 360 640"
+_MALAWI_OUTLINE = (
+    (33.85, -9.65), (34.55, -10.2), (34.3, -11.4), (35.35, -12.15), (34.95, -12.9),
+    (35.6, -14.2), (35.95, -15.6), (35.45, -16.95), (34.7, -17.12), (33.9, -16.2),
+    (33.15, -14.85), (32.15, -13.95), (32.15, -12.55), (33.25, -11.0), (33.7, -9.95),
+    (33.85, -9.65),
+)
+
+_MAP_LON0, _MAP_LON1 = 32.55, 35.95
+_MAP_LAT1, _MAP_LAT0 = -9.6, -17.15
+_MAP_W, _MAP_H = 360.0, 640.0
+
+_PLACE_SEEDS = [
+    {"id": "mzimba", "name": "Mzimba", "detail": "Malawi", "lat": -11.900, "lon": 33.600, "tokens": ("Mzimba",)},
+    {"id": "islands", "name": "Likoma and Chizumulu Islands", "detail": "Malawi", "lat": -12.043, "lon": 34.679, "tokens": ("Likoma", "Chizumulu")},
+    {"id": "sitolo", "name": "Sitolo Village", "detail": "Malawi", "lat": -13.800, "lon": 32.893, "tokens": ("Sitolo",)},
+    {"id": "dedza", "name": "Dedza", "detail": "Malawi", "lat": -14.378, "lon": 34.333, "tokens": ("Dedza",)},
+    {"id": "zomba", "name": "Zomba", "detail": "Malawi", "lat": -15.385, "lon": 35.318, "tokens": ("Zomba",)},
+    {"id": "matapwata", "name": "Matapwata", "detail": "Malawi", "lat": -15.951, "lon": 35.192, "tokens": ("Matapwata",)},
+]
+
+
+def _map_xy(lon: float, lat: float) -> tuple[float, float]:
+    x = (lon - _MAP_LON0) / (_MAP_LON1 - _MAP_LON0) * _MAP_W
+    y = (_MAP_LAT1 - lat) / (_MAP_LAT1 - _MAP_LAT0) * _MAP_H
+    return x, y
+
+
+def _place_matches(place: dict, project: dict) -> bool:
+    haystack = f"{project['location']} {project['title']}".lower()
+    return any(token.lower() in haystack for token in place["tokens"])
+
+
+def _public_project(project: dict) -> dict:
+    return {
+        "title": project["title"],
+        "slug": project["slug"],
+        "year": project["year"],
+        "client": project["client"],
+        "location": project["location"],
+    }
+
+
+def _build_map():
+    pins = []
+    for place in _PLACE_SEEDS:
+        projects = [_public_project(item) for item in PROJECT_CATALOGUE if _place_matches(place, item)]
+        if not projects:
+            continue
+        x, y = _map_xy(place["lon"], place["lat"])
+        pins.append({
+            "id": place["id"],
+            "name": place["name"],
+            "detail": place["detail"],
+            "x": round(x, 1),
+            "y": round(y, 1),
+            "left": round(x / _MAP_W * 100, 2),
+            "top": round(y / _MAP_H * 100, 2),
+            "projects": projects,
+        })
+    links = []
+    seen = set()
+    by_id = {pin["id"]: pin for pin in pins}
+    for project in PROJECT_CATALOGUE:
+        matched = [place["id"] for place in _PLACE_SEEDS if _place_matches(place, project) and place["id"] in by_id]
+        for start, end in zip(matched, matched[1:]):
+            key = tuple(sorted((start, end)))
+            if key in seen:
+                continue
+            seen.add(key)
+            links.append({
+                "x1": by_id[start]["x"], "y1": by_id[start]["y"],
+                "x2": by_id[end]["x"], "y2": by_id[end]["y"],
+            })
+    placed_slugs = {project["slug"] for pin in pins for project in pin["projects"]}
+    unplaced = [_public_project(item) for item in PROJECT_CATALOGUE if item["slug"] not in placed_slugs]
+    return pins, links, unplaced
+
+
+def _malawi_path() -> str:
+    commands = []
+    for index, (lon, lat) in enumerate(_MALAWI_OUTLINE):
+        x, y = _map_xy(lon, lat)
+        commands.append(("M" if index == 0 else "L") + f"{x:.1f},{y:.1f}")
+    return " ".join(commands) + " Z"
+
+
+MALAWI_PATH = _malawi_path()
+MAP_PINS, MAP_LINKS, MAP_UNPLACED = _build_map()

@@ -24,7 +24,65 @@
   </div>
 </section>
 
-<section class="section sheet">
+<section class="section sheet" id="project-map">
+  <div class="container">
+    <div class="map-intro reveal">
+      <p class="eyebrow">Project map</p>
+      <h2 class="display">Named places in the record.</h2>
+      <p>Pins mark places the assignments actually name. Work recorded only as a country, without a town, stays in the list and is not given a guessed pin.</p>
+    </div>
+    <div class="map-board reveal">
+      <svg class="africa-overview" viewBox="{{ site.AFRICA_VIEWBOX }}" role="img" aria-label="Africa, with the recorded project area highlighted">
+        <path class="africa-land" d="{{ site.AFRICA_PATH }}"></path>
+        <rect class="africa-focus" x="442.8" y="469" width="45" height="71" rx="4"></rect>
+      </svg>
+      <div class="map-zoom">
+        <svg class="africa-zoom" viewBox="{{ site.MALAWI_VIEWBOX }}" aria-hidden="true">
+          <path class="africa-land" d="{{ site.MALAWI_PATH }}"></path>
+          {% for pin in site.MAP_PINS if pin.id == 'islands' %}
+          <circle class="map-island" cx="{{ pin.x }}" cy="{{ pin.y }}" r="18"></circle>
+          {% endfor %}
+          {% for link in site.MAP_LINKS %}
+          <line class="map-link" x1="{{ link.x1 }}" y1="{{ link.y1 }}" x2="{{ link.x2 }}" y2="{{ link.y2 }}"></line>
+          {% endfor %}
+        </svg>
+        {% for pin in site.MAP_PINS %}
+        <details class="map-pin{% if pin.left > 62 %} is-right{% endif %}" style="left: {{ pin.left }}%; top: {{ pin.top }}%;" data-map-pin="{{ pin.id }}">
+          <summary>
+            <span class="map-pin-dot" aria-hidden="true"></span>
+            <span class="visually-hidden">{{ pin.name }}, {{ pin.projects|length }} {{ 'project' if pin.projects|length == 1 else 'projects' }}</span>
+          </summary>
+          <div class="map-card">
+            <p class="eyebrow">{{ pin.detail }}</p>
+            <h3>{{ pin.name }}</h3>
+            <ul>
+              {% for project in pin.projects %}
+              <li>
+                <a href="/projects/{{ project.slug }}">{{ project.title }}</a>
+                <span>{{ project.year }} · {{ project.client }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </details>
+        {% endfor %}
+      </div>
+      <div class="map-unplaced">
+        <h3>Recorded without a town</h3>
+        <ul>
+          {% for project in site.MAP_UNPLACED %}
+          <li>
+            <a href="/projects/{{ project.slug }}">{{ project.title }}</a>
+            <span>{{ project.location }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
   <div class="container">
     <div class="portfolio-toolbar">
       <p class="portfolio-count" data-project-count aria-live="polite">{{ site.PROJECTS | length }} projects</p>

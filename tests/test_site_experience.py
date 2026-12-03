@@ -28,6 +28,17 @@ def test_homepage_has_editorial_hero_featured_work_and_leadership(client):
     assert response.text.count('class="leader-preview reveal"') == 2
 
 
+def test_project_map_pins_named_places_and_lists_country_only_work(client):
+    response = client.get("/projects")
+
+    assert response.status_code == 200
+    assert 'data-map-pin="sitolo"' in response.text
+    assert "Likoma and Chizumulu Islands" in response.text
+    assert "Recorded without a town" in response.text
+    assert 'href="/projects/design-of-an-80-kw-solar-photovoltaic-microgrid-for-sitolo-village"' in response.text
+    assert response.text.count('data-map-pin="') == 6
+
+
 def test_project_portfolio_renders_all_projects_with_filter_accessibility(client):
     response = client.get("/projects")
 
