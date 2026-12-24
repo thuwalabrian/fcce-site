@@ -87,7 +87,6 @@
       progress.style.width = value + "%";
       progress.setAttribute("aria-valuenow", String(value));
     }
-    if (typeof updateEnergy === "function") updateEnergy();
   };
 
   if (header || progress) {
@@ -388,54 +387,6 @@
     });
   }
 
-  function updateEnergy() {
-    const svg = document.querySelector("[data-energy-line]");
-    const path = document.querySelector("[data-energy-path]");
-    const nodes = Array.from(document.querySelectorAll("[data-energy-node]"));
-    const main = document.querySelector("main");
-    if (!svg || !path || nodes.length < 2 || !main) return;
-    const width = main.offsetWidth;
-    const height = main.offsetHeight;
-    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
-    const mainBox = main.getBoundingClientRect();
-    const points = nodes.map((node) => {
-      const box = node.getBoundingClientRect();
-      return {
-        node: node,
-        x: box.left - mainBox.left + box.width / 2,
-        y: box.top - mainBox.top + box.height / 2,
-      };
-    });
-    let d = "M " + points[0].x + " " + points[0].y;
-    for (let index = 1; index < points.length; index += 1) {
-      const previous = points[index - 1];
-      const current = points[index];
-      const mid = (previous.y + current.y) / 2;
-      d += " C " + previous.x + " " + mid + ", " + current.x + " " + mid + ", " + current.x + " " + current.y;
-    }
-    path.setAttribute("d", d);
-    const length = path.getTotalLength();
-    const start = points[0].y;
-    const end = points[points.length - 1].y;
-    const viewMid = (window.scrollY || 0) + window.innerHeight * 0.62;
-    const mainTop = mainBox.top + (window.scrollY || 0);
-    const travelled = viewMid - mainTop;
-    const progress = reducedMotion ? 1 : Math.min(1, Math.max(0, (travelled - start) / (end - start || 1)));
-    path.style.strokeDasharray = String(length);
-    path.style.strokeDashoffset = String(length * (1 - progress));
-    const reached = start + (end - start) * progress;
-    points.forEach((point) => point.node.classList.toggle("is-lit", point.y <= reached + 8));
-  }
-
-  if (document.querySelector("[data-energy-line]")) {
-    updateEnergy();
-    window.addEventListener("resize", updateEnergy);
-    window.addEventListener("load", updateEnergy);
-    if (!document.querySelector("[data-scroll-progress]")) {
-      window.addEventListener("scroll", updateEnergy, { passive: true });
-    }
-  }
-
   const marquee = document.querySelector(".marquee");
   if (marquee && "IntersectionObserver" in window) {
     const marqueeObserver = new IntersectionObserver((entries) => {
@@ -455,9 +406,7 @@
     }
     mapSheet.innerHTML = card.innerHTML;
     mapSheet.hidden = false;
-    if (window.innerWidth <= 980) {
-      mapSheet.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
-    }
+    mapSheet.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
   };
 
   const openMapPin = (id) => {
