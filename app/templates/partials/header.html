@@ -2,22 +2,24 @@
   <div class="scroll-progress" data-scroll-progress role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
   <div class="container header-inner">
     <a href="/" class="brand" aria-label="FC Consulting Engineers — home">
-      <img class="brand-logo" src="/static/img/FCCE%20Logo-hd.png" alt="FC Consulting Engineers logo">
-      <span class="brand-text">
-        <span class="brand-name">FC Consulting Engineers</span>
-        <span class="brand-tag">The future is green</span>
-      </span>
+      <img class="brand-logo" src="/static/img/FCCE%20Logo.png" alt="" width="148" height="58">
     </a>
 
     <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
       <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
     </button>
 
+    <div class="nav-backdrop" data-nav-backdrop hidden></div>
+
     <nav class="site-nav" id="site-nav" aria-label="Main navigation" data-nav>
+      <p class="nav-kicker">Navigate</p>
       <ul class="nav-list">
         {% for item in nav %}
         <li>
-          <a href="{{ item.href }}" class="nav-link{% if page == item.key %} is-active{% endif %}"{% if page == item.key %} aria-current="page"{% endif %}>{{ item.label }}</a>
+          <a href="{{ item.href }}" class="nav-link{% if page == item.key %} is-active{% endif %}"{% if page == item.key %} aria-current="page"{% endif %}>
+            <span class="nav-index">0{{ loop.index }}</span>
+            {{ item.label }}
+          </a>
         </li>
         {% endfor %}
       </ul>
