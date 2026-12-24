@@ -1,9 +1,12 @@
 (function () {
   "use strict";
 
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   // ---------- Mobile navigation ----------
   const toggle = document.querySelector("[data-nav-toggle]");
   const nav = document.querySelector("[data-nav]");
+  const backdrop = document.querySelector("[data-nav-backdrop]");
 
   if (toggle && nav) {
     const setPageInert = (open) => {
@@ -18,6 +21,7 @@
       document.body.classList.toggle("nav-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      if (backdrop) backdrop.hidden = !open;
       setPageInert(open);
       if (open) {
         window.requestAnimationFrame(() => {
@@ -31,6 +35,10 @@
     toggle.addEventListener("click", () => {
       setOpen(!nav.classList.contains("is-open"));
     });
+
+    if (backdrop) {
+      backdrop.addEventListener("click", () => setOpen(false));
+    }
 
     nav.addEventListener("click", (event) => {
       if (event.target instanceof HTMLAnchorElement) {
@@ -57,18 +65,12 @@
       }
     });
 
-    document.addEventListener("click", (event) => {
-      if (nav.classList.contains("is-open") && !nav.contains(event.target) && !toggle.contains(event.target)) {
-        setOpen(false);
-      }
-    });
-
     window.addEventListener("resize", () => {
       if (window.innerWidth > 980 && nav.classList.contains("is-open")) setOpen(false);
     });
   }
 
-  // ---------- Header, reading progress, stat count-up ----------
+  // ---------- Header, reading progress ----------
   const header = document.querySelector("[data-header]");
   const progress = document.querySelector("[data-scroll-progress]");
   const hasDarkHero = document.querySelector(".hero, .page-hero");
@@ -84,10 +86,6 @@
       const value = scrollable > 0 ? Math.min(100, Math.round((y / scrollable) * 100)) : 0;
       progress.style.width = value + "%";
       progress.setAttribute("aria-valuenow", String(value));
-      if (document.body.classList.contains("page-home")) {
-        const phase = scrollable > 0 ? Math.min(1, Math.max(0, y / scrollable)) : 0;
-        document.documentElement.style.setProperty("--phase", phase.toFixed(3));
-      }
     }
     if (typeof updateEnergy === "function") updateEnergy();
   };
@@ -99,7 +97,6 @@
 
   const countNodes = document.querySelectorAll("[data-count]");
   if (countNodes.length) {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const setCharge = (node, amount) => {
       const bar = node.parentElement && node.parentElement.querySelector("[data-charge-bar]");
       if (bar) bar.style.width = amount + "%";
@@ -174,7 +171,6 @@
   const revealItems = document.querySelectorAll(".reveal");
 
   if (revealItems.length) {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if ("IntersectionObserver" in window && !reducedMotion) {
       document.documentElement.classList.add("motion-ready");
       const observer = new IntersectionObserver(
@@ -300,8 +296,12 @@
       const fields = steps[currentStep].querySelectorAll("input, select, textarea");
       for (const field of fields) {
         if (!field.checkValidity()) {
-          setStatus(field.validationMessage, true);
-          field.reportValidity();
+          const messages = {
+            message: "Please tell us a little about your project.",
+            name: "Please enter your full name.",
+            email: "Please enter a valid email address.",
+          };
+          setStatus(messages[field.id] || field.validationMessage, true);
           field.focus();
           return false;
         }
@@ -376,6 +376,7 @@
 
         setStatus(data.message || "Thank you — your request has been received.", false);
         form.reset();
+        if (steps.length) showStep(0, false);
       } catch (error) {
         setStatus("We couldn’t send your request. Please try again or email info@fcceconsultingmw.com.", true);
       } finally {
@@ -386,8 +387,6 @@
       }
     });
   }
-
-  const motionOK = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function updateEnergy() {
     const svg = document.querySelector("[data-energy-line]");
@@ -421,8 +420,7 @@
     const viewMid = (window.scrollY || 0) + window.innerHeight * 0.62;
     const mainTop = mainBox.top + (window.scrollY || 0);
     const travelled = viewMid - mainTop;
-    const allowMotion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const progress = allowMotion ? Math.min(1, Math.max(0, (travelled - start) / (end - start || 1))) : 1;
+    const progress = reducedMotion ? 1 : Math.min(1, Math.max(0, (travelled - start) / (end - start || 1)));
     path.style.strokeDasharray = String(length);
     path.style.strokeDashoffset = String(length * (1 - progress));
     const reached = start + (end - start) * progress;
@@ -438,84 +436,64 @@
     }
   }
 
-  const heroCanvas = document.querySelector("[data-hero-current]");
-  const hero = document.querySelector(".hero");
-  if (heroCanvas && hero && motionOK) {
-    const context = heroCanvas.getContext("2d", { alpha: true });
-    const particles = Array.from({ length: 32 }, () => ({
-      t: Math.random(),
-      speed: 0.0015 + Math.random() * 0.0028,
-      lane: Math.random(),
-      size: 1.1 + Math.random() * 1.6,
-    }));
-    let inView = true;
-    let pageVisible = true;
-    let frame = 0;
-    const resizeCanvas = () => {
-      const rect = hero.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-      heroCanvas.width = Math.max(1, Math.round(rect.width * ratio));
-      heroCanvas.height = Math.max(1, Math.round(rect.height * ratio));
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    };
-    const draw = () => {
-      frame = 0;
-      if (!inView || !pageVisible) return;
-      const rect = hero.getBoundingClientRect();
-      const width = rect.width;
-      const height = rect.height;
-      context.clearRect(0, 0, width, height);
-      context.lineWidth = 1;
-      for (let lane = 0; lane < 4; lane += 1) {
-        context.beginPath();
-        context.strokeStyle = "rgba(215, 232, 176, 0.18)";
-        const y = height * (0.28 + lane * 0.14);
-        context.moveTo(width * 0.02, y);
-        context.bezierCurveTo(width * 0.16, y - 26, width * 0.28, y + 30, width * 0.46, y - 6);
-        context.stroke();
-      }
-      particles.forEach((particle) => {
-        particle.t += particle.speed;
-        if (particle.t > 1) particle.t = 0;
-        const lane = Math.floor(particle.lane * 4);
-        const yBase = height * (0.28 + lane * 0.14);
-        const t = particle.t;
-        const x = width * (0.02 + t * 0.44);
-        const wave = Math.sin(t * Math.PI) * (lane % 2 === 0 ? -22 : 26);
-        const y = yBase + wave * Math.sin(t * Math.PI);
-        context.beginPath();
-        context.fillStyle = t > 0.75 ? "rgba(232, 184, 92, 0.75)" : "rgba(215, 232, 176, 0.7)";
-        context.arc(x, y, particle.size, 0, Math.PI * 2);
-        context.fill();
-      });
-      frame = window.requestAnimationFrame(draw);
-    };
-    const start = () => {
-      if (!frame && inView && pageVisible) frame = window.requestAnimationFrame(draw);
-    };
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-    if ("IntersectionObserver" in window) {
-      const watcher = new IntersectionObserver((entries) => {
-        inView = entries.some((entry) => entry.isIntersecting);
-        start();
-      });
-      watcher.observe(hero);
-    }
-    document.addEventListener("visibilitychange", () => {
-      pageVisible = document.visibilityState === "visible";
-      start();
+  const marquee = document.querySelector(".marquee");
+  if (marquee && "IntersectionObserver" in window) {
+    const marqueeObserver = new IntersectionObserver((entries) => {
+      marquee.classList.toggle("is-paused", !entries.some((entry) => entry.isIntersecting));
     });
-    start();
+    marqueeObserver.observe(marquee);
   }
+
+  const mapSheet = document.querySelector("[data-map-sheet]");
+  const syncMapSheet = (pin) => {
+    if (!mapSheet) return;
+    const card = pin && pin.querySelector(".map-card");
+    if (!pin || !pin.open || !card) {
+      mapSheet.hidden = true;
+      mapSheet.innerHTML = "";
+      return;
+    }
+    mapSheet.innerHTML = card.innerHTML;
+    mapSheet.hidden = false;
+    if (window.innerWidth <= 980) {
+      mapSheet.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
+    }
+  };
+
+  const openMapPin = (id) => {
+    const pin = document.querySelector('[data-map-pin="' + id + '"]');
+    if (!pin) return;
+    document.querySelectorAll(".map-pin[open]").forEach((other) => {
+      if (other !== pin) other.open = false;
+    });
+    pin.open = true;
+    pin.scrollIntoView({ block: "center", inline: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
+    const summary = pin.querySelector("summary");
+    summary && summary.focus();
+    document.querySelectorAll("[data-map-jump]").forEach((button) => {
+      button.classList.toggle("is-active", button.getAttribute("data-map-jump") === id);
+    });
+    syncMapSheet(pin);
+  };
 
   document.querySelectorAll(".map-pin").forEach((pin) => {
     pin.addEventListener("toggle", () => {
-      if (!pin.open) return;
+      if (!pin.open) {
+        if (![...document.querySelectorAll(".map-pin")].some((item) => item.open)) syncMapSheet(null);
+        return;
+      }
       document.querySelectorAll(".map-pin[open]").forEach((other) => {
         if (other !== pin) other.open = false;
       });
+      const id = pin.getAttribute("data-map-pin");
+      document.querySelectorAll("[data-map-jump]").forEach((button) => {
+        button.classList.toggle("is-active", button.getAttribute("data-map-jump") === id);
+      });
+      syncMapSheet(pin);
     });
+  });
+  document.querySelectorAll("[data-map-jump]").forEach((button) => {
+    button.addEventListener("click", () => openMapPin(button.getAttribute("data-map-jump")));
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;

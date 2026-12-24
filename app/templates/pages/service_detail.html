@@ -15,6 +15,9 @@
       <p class="eyebrow reveal"><a href="/services" class="breadcrumb-link">Services</a> / {{ service.title }}</p>
       <h1 class="page-title reveal">{{ service.title }}</h1>
       <p class="page-lede reveal">{{ service.body }}</p>
+      <div class="hero-actions reveal">
+        <a href="/contact?service={{ service.slug }}#callback" class="btn btn-primary">Discuss this service</a>
+      </div>
     </div>
     {% if ns.media %}
     <img class="service-detail-photo reveal" src="{{ ns.media.image }}" alt="{{ ns.media.alt }}" fetchpriority="high" decoding="async">

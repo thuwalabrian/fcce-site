@@ -8,9 +8,8 @@
 </svg>
 <p class="visually-hidden">Scrolling the home page draws a line from sunlight, to solar generation, to the grid, and on to the community.</p>
 <section class="hero">
-  <canvas class="hero-current" data-hero-current aria-hidden="true"></canvas>
   <div class="hero-media" aria-hidden="true">
-    <img class="hero-image" src="{{ hero_image }}" alt="" fetchpriority="high" decoding="async">
+    <img class="hero-image" src="{{ hero_image }}" alt="" width="1400" height="788" fetchpriority="high" decoding="async">
   </div>
   <span class="energy-node" data-energy-node="sun">Sun</span>
   <div class="container hero-inner">
@@ -94,7 +93,7 @@
       {% set media = site.SERVICE_MEDIA[loop.index0] %}
       <a class="service-card reveal" href="/services/{{ service.slug }}">
         <div class="service-card-media">
-          <img src="{{ media.image }}" alt="{{ media.alt }}" loading="lazy" decoding="async">
+          <img src="{{ media.image }}" alt="{{ media.alt }}" width="1500" height="1000" loading="lazy" decoding="async">
           <span class="service-index">{{ '%02d' | format(loop.index) }}</span>
         </div>
         <h3>{{ service.title }}</h3>
@@ -136,7 +135,7 @@
       {% for project in site.FEATURED_PROJECTS %}
       <article class="featured-project reveal">
         <div class="featured-project-image">
-          <img src="{{ project.image }}" alt="{{ project.alt }}" loading="lazy" decoding="async">
+          <img src="{{ project.image }}" alt="{{ project.alt }}" width="1500" height="1000" loading="lazy" decoding="async">
           <span>{{ project.category }}</span>
         </div>
         <div class="featured-project-copy">
@@ -182,6 +181,7 @@
 
 <section class="cta-band">
   <div class="container cta-inner">
+    <p class="eyebrow">Next step</p>
     <h2 class="cta-title">Have a project in mind?</h2>
     <p class="cta-body">Tell us what you are planning — feasibility, design, review or delivery. We’ll tell you how we can help.</p>
     <div class="cta-actions">
