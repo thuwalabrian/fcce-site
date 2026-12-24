@@ -17,7 +17,6 @@
         {% for item in nav %}
         <li>
           <a href="{{ item.href }}" class="nav-link{% if page == item.key %} is-active{% endif %}"{% if page == item.key %} aria-current="page"{% endif %}>
-            <span class="nav-index">0{{ loop.index }}</span>
             {{ item.label }}
           </a>
         </li>

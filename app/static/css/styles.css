@@ -221,7 +221,6 @@ body.nav-open .site-header {
 .site-nav { display: flex; align-items: center; gap: 1.4rem; }
 .nav-kicker { display: none; }
 .nav-list { display: flex; align-items: center; gap: 0.2rem; list-style: none; margin: 0; padding: 0; }
-.nav-index { display: none; }
 .nav-link {
   text-decoration: none;
   font-size: 0.95rem;
@@ -1421,15 +1420,6 @@ body.nav-open .site-header {
   }
   .nav-cta { margin-top: auto; }
   .nav-list { flex-direction: column; align-items: stretch; gap: 0.15rem; }
-  .nav-index {
-    display: inline-block;
-    min-width: 2rem;
-    margin-right: 0.6rem;
-    color: var(--lime);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-  }
   .nav-link,
   .site-header.is-scrolled .nav-link {
     display: flex;
