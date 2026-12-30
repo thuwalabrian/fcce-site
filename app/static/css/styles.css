@@ -423,6 +423,7 @@ body.nav-open .site-header {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  max-width: 100%;
   color: #fff;
   font-weight: 700;
   text-decoration: none;
@@ -714,6 +715,76 @@ body.nav-open .site-header {
 }
 
 /* ---------- Cards ---------- */
+.esia-feature {
+  display: block;
+  margin: 0 0 1.4rem;
+  padding: 1.25rem 1.3rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  text-decoration: none;
+  color: inherit;
+}
+.esia-feature h2 { margin: 0 0 0.45rem; font-size: clamp(1.5rem, 2.4vw, 2rem); }
+.esia-feature p { margin: 0 0 0.8rem; color: var(--ink-soft); }
+.service-summary-list { display: grid; gap: 0.7rem; }
+.service-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  align-items: start;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  text-decoration: none;
+  color: inherit;
+}
+.service-summary:hover { border-color: transparent; box-shadow: var(--shadow); }
+.service-summary-index {
+  color: var(--leaf);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  padding-top: 0.25rem;
+}
+.service-summary-copy { display: grid; gap: 0.25rem; }
+.service-summary-copy strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+}
+.service-summary-copy span { color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
+.service-summary-kicker {
+  color: var(--leaf);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.service-summary.is-featured {
+  border-color: rgba(27, 104, 68, 0.35);
+  background: #f4f8ef;
+}
+.service-summary.is-hidden { display: none; }
+.service-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+}
+.service-detail-lead { color: var(--ink-soft); }
+.service-detail-panels { display: grid; gap: 0.9rem; }
+.service-detail-panel {
+  padding: 1.1rem 1.15rem 1.15rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.service-detail-panel h3 { margin-bottom: 0.7rem; font-size: 1.2rem; }
+.service-detail-panel ul,
+.service-detail-panel ol { margin: 0; padding-left: 1.15rem; color: var(--ink-soft); }
+.service-detail-panel li + li { margin-top: 0.4rem; }
 .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; }
 .card-grid-3 { grid-template-columns: repeat(3, 1fr); }
 .service-card {
@@ -1582,6 +1653,7 @@ body.nav-open .site-header {
   .project-detail-layout,
   .contact-grid,
   .service-detail-hero .container,
+  .service-detail-grid,
   .projects-hero-grid,
   .split,
   .firm-band-inner,

@@ -131,18 +131,17 @@
   <div class="container">
     <div class="section-head reveal">
       <p class="eyebrow">Selected services</p>
-      <h2 class="display">Specialist services across the energy lifecycle.</h2>
+      <h2 class="display">Planning, ESIA, design and delivery.</h2>
     </div>
-    <div class="card-grid">
-      {% for service in site.SERVICES[:6] %}
-      {% set media = site.SERVICE_MEDIA[loop.index0] %}
-      <a class="service-card reveal" href="/services/{{ service.slug }}">
-        <div class="service-card-media">
-          <img src="{{ media.image }}" alt="{{ media.alt }}" width="1500" height="1000" loading="lazy" decoding="async">
-          <span class="service-index">{{ '%02d' | format(loop.index) }}</span>
-        </div>
-        <h3>{{ service.title }}</h3>
-        <p>{{ service.body }}</p>
+    <div class="service-summary-list">
+      {% for service in site.FEATURED_SERVICES %}
+      <a class="service-summary reveal{% if service.slug == 'environmental-social-impact-assessment' %} is-featured{% endif %}" href="/services/{{ service.slug }}">
+        <span class="service-summary-index">{{ '%02d' | format(loop.index) }}</span>
+        <span class="service-summary-copy">
+          {% if service.slug == 'environmental-social-impact-assessment' %}<span class="service-summary-kicker">Featured service</span>{% endif %}
+          <strong>{{ service.title }}</strong>
+          <span>{{ service.body }}</span>
+        </span>
         <span class="card-arrow" aria-hidden="true">&rarr;</span>
       </a>
       {% endfor %}

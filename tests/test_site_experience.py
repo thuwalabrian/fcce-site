@@ -27,8 +27,9 @@ def test_homepage_has_editorial_hero_featured_work_and_leadership(client):
     assert 'fetchpriority="high"' in response.text
     assert 'data-hero-rotator' in response.text
     assert response.text.count("data-hero-slide") == 4
-    assert "Energy &amp; power" in response.text
-    assert "Renewable energy" in response.text
+    assert "Planning &amp; assessment" in response.text
+    assert "ESIA" in response.text
+    assert "Environmental and Social Impact Assessment" in response.text
     assert response.text.count('class="featured-project reveal"') == 3
     assert response.text.count('class="leader-preview reveal"') == 2
 
@@ -114,8 +115,34 @@ def test_callback_form_keeps_the_request_simple_and_accessible(client):
 
 
 def test_service_discussion_prefills_the_callback_service(client):
-    service_response = client.get("/services/system-design")
-    contact_response = client.get("/contact?service=system-design")
+    service_response = client.get("/services/design-development")
+    contact_response = client.get("/contact?service=design-development")
 
-    assert 'href="/contact?service=system-design#callback"' in service_response.text
-    assert '<option value="system-design" selected>System design</option>' in contact_response.text
+    assert 'href="/contact?service=design-development#callback"' in service_response.text
+    assert '<option value="design-development" selected>Design development</option>' in contact_response.text
+
+
+def test_services_catalogue_uses_summaries_esia_and_detail_pages(client):
+    listing = client.get("/services")
+    homepage = client.get("/")
+    esia = client.get("/services/environmental-social-impact-assessment")
+    redirected = client.get("/services/environmental-assessments", follow_redirects=False)
+    sitemap = client.get("/sitemap.xml")
+
+    assert listing.status_code == 200
+    assert listing.text.count('class="service-summary reveal"') == 16
+    assert "Environmental and Social Impact Assessment (ESIA)" in listing.text
+    assert "Planning studies, investigations and assessments" in listing.text
+    assert "prosecution" not in listing.text.lower()
+    assert "Fatsani" not in listing.text
+    assert homepage.text.count('href="/services/') >= 6
+    assert 'class="service-summary reveal is-featured"' in homepage.text
+    assert esia.status_code == 200
+    assert "developing project briefs and submitting them to the environmental regulatory authority" in esia.text
+    assert "Terms of Reference" in esia.text
+    assert "Typical stages" in esia.text
+    assert "Deliverables" in esia.text
+    assert redirected.status_code == 301
+    assert redirected.headers["location"] == "/services/environmental-social-impact-assessment"
+    assert "<loc>http://testserver/services/environmental-social-impact-assessment</loc>" in sitemap.text
+    assert client.get("/services/not-a-real-service").status_code == 404

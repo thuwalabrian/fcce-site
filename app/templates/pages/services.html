@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Services — FC Consulting Engineers{% endblock %}
-{% block description %}Specialist engineering and environmental consulting services across feasibility, design, review, delivery and assessment.{% endblock %}
+{% block description %}Professional engineering services for electrical power, energy and environment, from planning studies and ESIA through design, supervision and close-out.{% endblock %}
 
 {% block content %}
 <section class="page-hero">
   <div class="container">
     <p class="eyebrow reveal">Our services</p>
-    <h1 class="page-title reveal">Engineering support across <span class="accent">the whole project lifecycle.</span></h1>
-    <p class="page-lede reveal">Specialist services spanning feasibility studies, system design, project management, audits, environmental assessments and training.</p>
-    <ul class="page-hero-facts page-hero-facts-compact reveal" aria-label="Practice areas">
+    <h1 class="page-title reveal">Engineering services for <span class="accent">power, energy and environment.</span></h1>
+    <p class="page-lede reveal">Planning, ESIA, design, supervision and close-out for generation, networks, renewable energy, efficiency and environmental projects.</p>
+    <ul class="page-hero-facts page-hero-facts-compact reveal" aria-label="Service groups">
       {% for group in site.SERVICE_GROUPS %}
       <li><strong>{{ group.title }}</strong></li>
       {% endfor %}
@@ -18,6 +18,14 @@
 
 <section class="section sheet">
   <div class="container">
+    {% set esia = site.SERVICES | selectattr("slug", "equalto", "environmental-social-impact-assessment") | first %}
+    <a class="esia-feature reveal" href="/services/{{ esia.slug }}">
+      <p class="eyebrow">Featured service</p>
+      <h2>{{ esia.title }}</h2>
+      <p>{{ esia.body }}</p>
+      <span class="text-link">Read the ESIA service</span>
+    </a>
+
     <div class="service-filter-head">
       <p class="portfolio-count" data-service-count aria-live="polite">{{ site.SERVICES | length }} services</p>
       <button type="button" class="text-link service-filter-reset is-active" data-service-filter="all" aria-pressed="true">Show all</button>
@@ -33,16 +41,15 @@
       </button>
       {% endfor %}
     </div>
-    <div class="card-grid card-grid-3" id="service-catalogue">
+
+    <div class="service-summary-list" id="service-catalogue">
       {% for service in site.SERVICES %}
-      {% set media = site.SERVICE_MEDIA[loop.index0] %}
-      <a class="service-card reveal" href="/services/{{ service.slug }}" data-service-group="{% if loop.index <= 8 %}energy{% elif loop.index <= 14 %}renewable{% elif loop.index <= 18 %}environment{% else %}delivery{% endif %}">
-        <div class="service-card-media">
-          <img src="{{ media.image }}" alt="{{ media.alt }}" loading="lazy" decoding="async">
-          <span class="service-index">{{ '%02d' | format(loop.index) }}</span>
-        </div>
-        <h3>{{ service.title }}</h3>
-        <p>{{ service.body }}</p>
+      <a class="service-summary reveal" href="/services/{{ service.slug }}" data-service-group="{{ service.group }}">
+        <span class="service-summary-index">{{ '%02d' | format(loop.index) }}</span>
+        <span class="service-summary-copy">
+          <strong>{{ service.title }}</strong>
+          <span>{{ service.body }}</span>
+        </span>
         <span class="card-arrow" aria-hidden="true">&rarr;</span>
       </a>
       {% endfor %}

@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.middleware.gzip import GZipMiddleware
@@ -149,6 +149,10 @@ async def services(request: Request):
 
 @app.get("/services/{slug}", response_class=HTMLResponse)
 async def service_detail(request: Request, slug: str):
+    redirect_slug = content.SERVICE_REDIRECTS.get(slug)
+    if redirect_slug:
+        return RedirectResponse(url="/services/" + redirect_slug, status_code=301)
+
     service = next((s for s in content.SERVICES if s["slug"] == slug), None)
     if service is None:
         return render(request, "pages/not_found.html", page="404", status_code=404, robots="noindex,nofollow")
