@@ -94,48 +94,6 @@
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
-  const countNodes = document.querySelectorAll("[data-count]");
-  if (countNodes.length) {
-    const setCharge = (node, amount) => {
-      const bar = node.parentElement && node.parentElement.querySelector("[data-charge-bar]");
-      if (bar) bar.style.width = amount + "%";
-    };
-    const runCount = (node) => {
-      const raw = node.getAttribute("data-count") || "";
-      const match = raw.match(/^(\d+)(.*)$/);
-      if (!match || reducedMotion) {
-        node.textContent = raw;
-        setCharge(node, 100);
-        return;
-      }
-      const target = Number(match[1]);
-      const suffix = match[2];
-      const start = performance.now();
-      const duration = 1100;
-      const tick = (now) => {
-        const t = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - t, 3);
-        node.textContent = String(Math.round(target * eased)) + suffix;
-        setCharge(node, Math.round(eased * 100));
-        if (t < 1) window.requestAnimationFrame(tick);
-      };
-      window.requestAnimationFrame(tick);
-    };
-
-    if ("IntersectionObserver" in window && !reducedMotion) {
-      const countObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          runCount(entry.target);
-          countObserver.unobserve(entry.target);
-        });
-      }, { threshold: 0.5 });
-      countNodes.forEach((node) => countObserver.observe(node));
-    } else {
-      countNodes.forEach((node) => runCount(node));
-    }
-  }
-
   const serviceButtons = document.querySelectorAll("[data-service-filter]");
   const serviceCards = document.querySelectorAll("[data-service-group]");
   if (serviceButtons.length && serviceCards.length) {
@@ -439,8 +397,8 @@
 
     const start = () => {
       stop();
-      if (reducedMotion || paused || slides.length < 2) return;
-      timer = window.setInterval(() => showSlide(index + 1), 5600);
+      if (paused || slides.length < 2) return;
+      timer = window.setInterval(() => showSlide(index + 1), reducedMotion ? 8000 : 5600);
     };
 
     const pause = () => {
@@ -475,27 +433,31 @@
       });
     });
 
-    heroRotator.addEventListener("mouseenter", pause);
-    heroRotator.addEventListener("mouseleave", resume);
-    heroRotator.addEventListener("focusin", pause);
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    heroRotator.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse" && finePointer.matches) pause();
+    });
+    heroRotator.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse" && finePointer.matches) resume();
+    });
+    heroRotator.addEventListener("focusin", (event) => {
+      if (event.target instanceof Element && event.target.matches(":focus-visible")) pause();
+    });
     heroRotator.addEventListener("focusout", (event) => {
       if (!heroRotator.contains(event.relatedTarget)) resume();
     });
+    heroRotator.addEventListener("pointerup", (event) => {
+      if (event.pointerType === "mouse") return;
+      window.setTimeout(() => {
+        const active = document.activeElement;
+        if (active instanceof HTMLElement && heroRotator.contains(active) && active.matches(":focus-visible")) return;
+        resume();
+      }, 1200);
+    });
 
-    window.setTimeout(() => {
-      slides.slice(1).forEach(loadSlide);
-    }, 900);
-
+    slides.forEach(loadSlide);
     showSlide(0);
     start();
-  }
-
-  const marquee = document.querySelector(".marquee");
-  if (marquee && "IntersectionObserver" in window) {
-    const marqueeObserver = new IntersectionObserver((entries) => {
-      marquee.classList.toggle("is-paused", !entries.some((entry) => entry.isIntersecting));
-    });
-    marqueeObserver.observe(marquee);
   }
 
   const mapSheet = document.querySelector("[data-map-sheet]");

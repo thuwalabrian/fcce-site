@@ -18,7 +18,7 @@ def client(tmp_path, monkeypatch):
         yield test_client
 
 
-def test_homepage_has_editorial_hero_featured_work_and_leadership(client):
+def test_homepage_has_editorial_hero_and_services(client):
     response = client.get("/")
 
     assert response.status_code == 200
@@ -27,11 +27,24 @@ def test_homepage_has_editorial_hero_featured_work_and_leadership(client):
     assert 'fetchpriority="high"' in response.text
     assert 'data-hero-rotator' in response.text
     assert response.text.count("data-hero-slide") == 4
+    assert response.text.count('src="/static/img/media/hero/') == 4
     assert "Planning &amp; assessment" in response.text
     assert "ESIA" in response.text
-    assert "Environmental and Social Impact Assessment" in response.text
-    assert response.text.count('class="featured-project reveal"') == 3
-    assert response.text.count('class="leader-preview reveal"') == 2
+    assert "Start a project" in response.text
+    assert "Call +265 888 107 134" in response.text
+    assert "/static/css/styles.css?v=" in response.text
+    assert "/static/js/main.js?v=" in response.text
+    assert "Planning, ESIA, design and delivery." not in response.text
+    assert "Have a project in mind?" not in response.text
+    assert "Established in Malawi" not in response.text
+    assert "Years combined expertise" not in response.text
+    assert "FCCE focuses on" not in response.text
+    assert "Registered practice" not in response.text
+    assert "A registered consulting firm with an international outlook." not in response.text
+    assert "Engineering that moves essential projects forward." not in response.text
+    assert "Technical leadership behind the advice." not in response.text
+    assert 'class="featured-project reveal"' not in response.text
+    assert 'class="leader-preview reveal"' not in response.text
 
 
 def test_registration_wording_avoids_named_regulators(client):
@@ -135,8 +148,8 @@ def test_services_catalogue_uses_summaries_esia_and_detail_pages(client):
     assert "Planning studies, investigations and assessments" in listing.text
     assert "prosecution" not in listing.text.lower()
     assert "Fatsani" not in listing.text
-    assert homepage.text.count('href="/services/') >= 6
-    assert 'class="service-summary reveal is-featured"' in homepage.text
+    assert 'href="/services"' in homepage.text
+    assert 'data-hero-card' in homepage.text
     assert esia.status_code == 200
     assert "developing project briefs and submitting them to the environmental regulatory authority" in esia.text
     assert "Terms of Reference" in esia.text
