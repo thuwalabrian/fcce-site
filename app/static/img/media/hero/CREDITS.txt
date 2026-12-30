@@ -1,0 +1,9 @@
+Homepage hero rotator images
+
+These files are compressed WebP derivatives of photographs already stored in
+static/img/media. No new third-party images were downloaded for this change.
+
+- energy-power.webp — from africa-power-lines.jpg
+- renewable-energy.webp — from africa-solar-landscape.jpg
+- environment.webp — from african-field-worker.jpg
+- delivery-assurance.webp — from african-engineering-team.jpg

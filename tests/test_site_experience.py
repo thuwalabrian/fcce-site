@@ -22,10 +22,27 @@ def test_homepage_has_editorial_hero_featured_work_and_leadership(client):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "Engineering a <span class=\"accent\">greener future</span> for Africa." in response.text
+    assert "Engineering a sustainable future for all" in response.text
+    assert "Electrical power... energy... environment" in response.text
     assert 'fetchpriority="high"' in response.text
+    assert 'data-hero-rotator' in response.text
+    assert response.text.count("data-hero-slide") == 4
+    assert "Energy &amp; power" in response.text
+    assert "Renewable energy" in response.text
     assert response.text.count('class="featured-project reveal"') == 3
     assert response.text.count('class="leader-preview reveal"') == 2
+
+
+def test_registration_wording_avoids_named_regulators(client):
+    pages = ["/", "/about", "/services", "/projects", "/contact"]
+    for path in pages:
+        response = client.get(path)
+        assert response.status_code == 200
+        assert "NCIC" not in response.text
+        assert "National Construction Industry Council" not in response.text
+        assert "Registered with relevant regulatory bodies" in response.text
+        assert "The future is green" not in response.text
+        assert "greener future" not in response.text
 
 
 def test_project_map_pins_named_places_and_lists_country_only_work(client):

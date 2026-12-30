@@ -8,6 +8,24 @@
     <p class="eyebrow reveal">Contact</p>
     <h1 class="page-title reveal">Let’s talk about <span class="accent">your project.</span></h1>
     <p class="page-lede reveal">Two offices in Malawi. Call, email, WhatsApp us, or request a callback and we’ll come back to you.</p>
+    <ul class="contact-hero-facts reveal">
+      <li>
+        <span>Lilongwe</span>
+        <a href="tel:{{ offices[0].phone | replace(' ', '') }}">{{ offices[0].phone }}</a>
+      </li>
+      <li>
+        <span>Mzuzu</span>
+        <a href="tel:{{ offices[1].phone | replace(' ', '') }}">{{ offices[1].phone }}</a>
+      </li>
+      <li>
+        <span>Email</span>
+        <a href="mailto:{{ email }}">{{ email }}</a>
+      </li>
+      <li>
+        <span>Headquarters</span>
+        <strong>{{ offices[0].address_lines | join(", ") }}</strong>
+      </li>
+    </ul>
   </div>
 </section>
 

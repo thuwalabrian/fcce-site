@@ -8,6 +8,11 @@
     <p class="eyebrow reveal">Our services</p>
     <h1 class="page-title reveal">Engineering support across <span class="accent">the whole project lifecycle.</span></h1>
     <p class="page-lede reveal">Specialist services spanning feasibility studies, system design, project management, audits, environmental assessments and training.</p>
+    <ul class="page-hero-facts page-hero-facts-compact reveal" aria-label="Practice areas">
+      {% for group in site.SERVICE_GROUPS %}
+      <li><strong>{{ group.title }}</strong></li>
+      {% endfor %}
+    </ul>
   </div>
 </section>
 

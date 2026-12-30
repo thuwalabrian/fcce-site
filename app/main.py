@@ -57,7 +57,7 @@ def organization_schema(site_url: str) -> dict:
             "postalCode": "31208",
         },
         "areaServed": ["Malawi", "Southern Africa", "Africa"],
-        "slogan": "The future is green",
+        "slogan": content.MOTTO,
         "knowsAbout": ["Sustainable energy", "Electrical power", "Renewable energy", "Environmental assessment", "Project management"],
         "contactPoint": [{
             "@type": "ContactPoint",
@@ -98,7 +98,7 @@ def render(request: Request, template: str, status_code: int = 200, **context) -
         "email": content.EMAIL,
         "hero_image": content.HERO_IMAGE,
         "canonical_url": canonical_url,
-        "social_image_url": site_url + "/static/img/media/solar-hillside.jpg",
+        "social_image_url": site_url + content.HERO_IMAGE,
         "structured_data": json.dumps(structured_data, ensure_ascii=False),
     })
     return templates.TemplateResponse(request=request, name=template, context=context, status_code=status_code)

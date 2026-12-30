@@ -7,18 +7,12 @@
   <div class="container">
     <p class="eyebrow reveal">About the firm</p>
     <h1 class="page-title reveal">A registered consulting firm with <span class="accent">a proven track record.</span></h1>
-    <p class="page-lede reveal">FC Consulting Engineers was established in 2016 in Malawi and delivers professional engineering and environmental consulting locally and internationally. We are registered with all relevant authorities in Malawi, including the National Construction Industry Council (NCIC).</p>
-  </div>
-</section>
-
-<section class="stats-band" aria-label="Firm at a glance">
-  <div class="container stats-grid">
-    {% for stat in site.STATS %}
-    <div class="stat reveal">
-      <span class="stat-value" data-count="{{ stat.value }}">{{ stat.value }}</span>
-      <span class="stat-label">{{ stat.label }}</span>
-    </div>
-    {% endfor %}
+    <p class="page-lede reveal">Established in 2016 in Malawi. Professional engineering and environmental consulting locally and internationally. {{ site.REGISTRATION_LINE }}.</p>
+    <ul class="page-hero-facts reveal" aria-label="Firm at a glance">
+      {% for stat in site.STATS %}
+      <li><strong>{{ stat.value }}</strong> {{ stat.label }}</li>
+      {% endfor %}
+    </ul>
   </div>
 </section>
 

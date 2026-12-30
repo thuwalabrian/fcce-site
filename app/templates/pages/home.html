@@ -1,28 +1,79 @@
 {% extends "base.html" %}
-{% block title %}FC Consulting Engineers — Sustainable energy consulting across Africa{% endblock %}
-{% block description %}FCCE delivers engineering and environmental consulting in electrical power, energy and environment across Africa. The future is green.{% endblock %}
+{% block title %}FC Consulting Engineers — Engineering a sustainable future for all{% endblock %}
+{% block description %}Engineering a sustainable future for all. FCCE delivers engineering and environmental consulting in electrical power, energy and environment across Africa.{% endblock %}
 
 {% block content %}
-<section class="hero">
-  <div class="hero-media" aria-hidden="true">
-    <img class="hero-image" src="{{ hero_image }}" alt="" width="1400" height="788" fetchpriority="high" decoding="async">
+<section class="hero" data-hero-rotator aria-roledescription="carousel" aria-label="FCCE service categories">
+  <div class="hero-media">
+    {% for slide in site.HERO_SLIDES %}
+    <img
+      class="hero-image{% if loop.first %} is-active{% endif %}"
+      {% if loop.first %}
+      src="{{ slide.image }}"
+      fetchpriority="high"
+      {% else %}
+      data-src="{{ slide.image }}"
+      {% endif %}
+      alt=""
+      width="{{ slide.width }}"
+      height="{{ slide.height }}"
+      decoding="async"
+      data-hero-slide
+      aria-hidden="{{ 'false' if loop.first else 'true' }}"
+    >
+    {% endfor %}
   </div>
   <div class="container hero-inner">
-    <div class="hero-copy">
-      <p class="eyebrow reveal">Across Africa</p>
-      <h1 class="hero-title reveal">Engineering a <span class="accent">greener future</span> for Africa.</h1>
-      <p class="hero-lede reveal">Independent energy, electrical and environmental consulting — from early feasibility through design and delivery.</p>
-      <div class="hero-actions reveal">
-        <a href="/contact#callback" class="btn btn-primary">Start a project <span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
-        <a href="/services" class="btn btn-ghost">Explore services</a>
+    <h1 class="hero-title reveal">{{ site.MOTTO }}</h1>
+    <div class="hero-main">
+      <div class="hero-copy">
+        <p class="eyebrow reveal">Across Africa</p>
+        <p class="hero-lede reveal">Independent energy, electrical and environmental consulting — from early feasibility through design and delivery.</p>
+        <div class="hero-actions reveal">
+          <a href="/contact#callback" class="btn btn-primary">Start a project <span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
+          <a href="/services" class="btn btn-ghost">Explore services</a>
+        </div>
+        <p class="hero-contact reveal">
+          <a href="tel:{{ offices[0].phone | replace(' ', '') }}">Call {{ offices[0].phone }}</a>
+          <span aria-hidden="true">·</span>
+          <a href="mailto:{{ email }}">{{ email }}</a>
+        </p>
+        <ul class="hero-proof reveal" aria-label="Firm credentials">
+          <li>Established 2016</li>
+          <li>{{ site.REGISTRATION_LINE }}</li>
+          <li>Malawi based</li>
+        </ul>
       </div>
-      <ul class="hero-proof reveal" aria-label="Firm credentials">
-        <li>Established 2016</li>
-        <li>NCIC registered</li>
-        <li>Malawi based</li>
-      </ul>
+      {% set first = site.HERO_SLIDES[0] %}
+      <aside class="hero-service-card" id="hero-service-panel" data-hero-card aria-live="polite">
+        <p class="hero-service-kicker">Our services</p>
+        <h2 class="hero-service-title" data-hero-card-title>{{ first.title }}</h2>
+        <p class="hero-service-body" data-hero-card-body>{{ first.body }}</p>
+        <a class="hero-service-link" data-hero-card-link href="{{ first.href }}">{{ first.link_label }} <span aria-hidden="true">&rarr;</span></a>
+        <div class="hero-service-tabs" role="tablist" aria-label="Choose a service category">
+          {% for slide in site.HERO_SLIDES %}
+          <button
+            type="button"
+            class="hero-service-tab{% if loop.first %} is-active{% endif %}"
+            role="tab"
+            id="hero-tab-{{ slide.key }}"
+            aria-selected="{{ 'true' if loop.first else 'false' }}"
+            aria-controls="hero-service-panel"
+            tabindex="{{ 0 if loop.first else -1 }}"
+            data-hero-tab
+            data-index="{{ loop.index0 }}"
+            data-title="{{ slide.title }}"
+            data-body="{{ slide.body }}"
+            data-href="{{ slide.href }}"
+            data-link-label="{{ slide.link_label }}"
+          >
+            <span class="hero-service-tab-label">{{ slide.short }}</span>
+            <span class="visually-hidden">{{ slide.title }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </aside>
     </div>
-    <p class="hero-caption"><span>Energy for lasting progress</span> Local insight. Independent engineering.</p>
   </div>
 </section>
 
@@ -41,7 +92,7 @@
 <section class="firm-band" id="firm-overview">
   <div class="container firm-band-inner reveal">
     <p>FCCE focuses on <strong>conventional energy systems</strong>, <strong>renewable energy</strong> and the <strong>environment</strong>.</p>
-    <p>Registered in Malawi with the <strong>National Construction Industry Council (NCIC)</strong> and relevant professional authorities.</p>
+    <p>{{ site.REGISTRATION_LINE }}.</p>
   </div>
 </section>
 

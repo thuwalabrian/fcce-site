@@ -5,9 +5,64 @@ import re
 SITE_NAME = "FC Consulting Engineers"
 SITE_SHORT = "FCCE"
 TAGLINE = "Sustainable energy creation"
-MOTTO = "The future is green"
+MOTTO = "Engineering a sustainable future for all"
+HEADER_TAGLINE = "Electrical power... energy... environment"
+REGISTRATION_LINE = "Registered with relevant regulatory bodies"
 EMAIL = "info@fcceconsultingmw.com"
-HERO_IMAGE = "/static/img/media/solar-hillside.jpg"
+HERO_IMAGE = "/static/img/media/hero/energy-power.webp"
+
+# Hero rotator images are compressed WebP derivatives of photographs already
+# stored in static/img/media. No new third-party images were added.
+HERO_SLIDES = [
+    {
+        "key": "energy",
+        "short": "Energy",
+        "title": "Energy & power",
+        "body": "Feasibility, generation, electrical systems and utility-scale energy advice.",
+        "href": "/services/grid-interconnection-studies",
+        "link_label": "Grid and interconnection studies",
+        "image": "/static/img/media/hero/energy-power.webp",
+        "alt": "High-voltage transmission lines crossing an open landscape at sunset",
+        "width": 1400,
+        "height": 934,
+    },
+    {
+        "key": "renewable",
+        "short": "Renewable",
+        "title": "Renewable energy",
+        "body": "Solar PV, hybrid systems, microgrids, storage and resource-led design.",
+        "href": "/services/renewable-energy-advisory",
+        "link_label": "Renewable energy advisory",
+        "image": "/static/img/media/hero/renewable-energy.webp",
+        "alt": "Solar panels installed across a rural hillside",
+        "width": 1400,
+        "height": 934,
+    },
+    {
+        "key": "environment",
+        "short": "Environment",
+        "title": "Environment",
+        "body": "Environmental assessments, compliance, sustainability and social safeguards.",
+        "href": "/services/environmental-assessments",
+        "link_label": "Environmental assessments",
+        "image": "/static/img/media/hero/environment.webp",
+        "alt": "A field worker harvesting tea in a green rural landscape",
+        "width": 1400,
+        "height": 934,
+    },
+    {
+        "key": "delivery",
+        "short": "Delivery",
+        "title": "Delivery & assurance",
+        "body": "Project management, audits, due diligence, review and training.",
+        "href": "/services/project-management",
+        "link_label": "Project management",
+        "image": "/static/img/media/hero/delivery-assurance.webp",
+        "alt": "An engineering team reviewing drawings during project delivery",
+        "width": 1400,
+        "height": 934,
+    },
+]
 
 PROJECT_MEDIA = [
     {
