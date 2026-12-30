@@ -5,9 +5,64 @@ import re
 SITE_NAME = "FC Consulting Engineers"
 SITE_SHORT = "FCCE"
 TAGLINE = "Sustainable energy creation"
-MOTTO = "The future is green"
+MOTTO = "Engineering a sustainable future for all"
+HEADER_TAGLINE = "Electrical power... energy... environment"
+REGISTRATION_LINE = "Registered with relevant regulatory bodies"
 EMAIL = "info@fcceconsultingmw.com"
-HERO_IMAGE = "/static/img/media/solar-hillside.jpg"
+HERO_IMAGE = "/static/img/media/hero/energy-power.webp"
+
+# Hero rotator images are compressed WebP derivatives of photographs already
+# stored in static/img/media. No new third-party images were added.
+HERO_SLIDES = [
+    {
+        "key": "planning",
+        "short": "Planning",
+        "title": "Planning & assessment",
+        "body": "Planning studies, investigations and feasibility work for power, energy and environmental projects.",
+        "href": "/services/planning-studies",
+        "link_label": "Planning studies and assessments",
+        "image": "/static/img/media/hero/energy-power.webp",
+        "alt": "High-voltage transmission lines crossing an open landscape at sunset",
+        "width": 1400,
+        "height": 934,
+    },
+    {
+        "key": "esia",
+        "short": "ESIA",
+        "title": "ESIA",
+        "body": "Project briefs, Terms of Reference, ESIA studies and the ESIA report for the project.",
+        "href": "/services/environmental-social-impact-assessment",
+        "link_label": "View ESIA service",
+        "image": "/static/img/media/hero/environment.webp",
+        "alt": "A field worker harvesting tea in a green rural landscape",
+        "width": 1400,
+        "height": 934,
+    },
+    {
+        "key": "design",
+        "short": "Design",
+        "title": "Design",
+        "body": "Concept, viability and detailed design for generation, networks, renewables and efficiency.",
+        "href": "/services/design-development",
+        "link_label": "Design development",
+        "image": "/static/img/media/hero/renewable-energy.webp",
+        "alt": "Solar panels installed across a rural hillside",
+        "width": 1400,
+        "height": 934,
+    },
+    {
+        "key": "delivery",
+        "short": "Delivery",
+        "title": "Delivery",
+        "body": "Procurement, supervision, construction monitoring and close-out through to handover.",
+        "href": "/services/contract-administration",
+        "link_label": "Contract administration and inspection",
+        "image": "/static/img/media/hero/delivery-assurance.webp",
+        "alt": "An engineering team reviewing drawings during project delivery",
+        "width": 1400,
+        "height": 934,
+    },
+]
 
 PROJECT_MEDIA = [
     {
@@ -93,36 +148,29 @@ PROJECT_MEDIA = [
 ]
 
 SERVICE_GROUPS = [
-    {"title": "Energy & power", "body": "Feasibility, generation, electrical systems and utility-scale energy advice.", "anchor": "energy"},
-    {"title": "Renewable energy", "body": "Solar PV, hybrid systems, microgrids, storage and resource-led design.", "anchor": "renewable"},
-    {"title": "Environment", "body": "Environmental assessments, compliance, sustainability and social safeguards.", "anchor": "environment"},
-    {"title": "Delivery & assurance", "body": "Project management, audits, due diligence, review and training.", "anchor": "delivery"},
+    {"title": "Planning & assessment", "body": "Planning studies, investigations, feasibility and ESIA for power, energy and environmental projects.", "anchor": "planning"},
+    {"title": "Design", "body": "Inception, concept, viability and detailed design for electrical power, energy and environment work.", "anchor": "design"},
+    {"title": "Delivery", "body": "Procurement, supervision, construction monitoring and close-out through handover.", "anchor": "delivery"},
+    {"title": "Management & assurance", "body": "Engineering management, principal agent duties, quality assurance and specialist support.", "anchor": "assurance"},
 ]
 
 SERVICE_MEDIA = [
-    {"image": "/static/img/media/african-engineering-team.jpg", "alt": "African engineering team reviewing a project blueprint"},
-    {"image": "/static/img/media/african-solar-technician.jpg", "alt": "African technician installing solar panels"},
-    {"image": "/static/img/media/african-technology-team.jpg", "alt": "African technology team collaborating in an office"},
-    {"image": "/static/img/media/african-electrician.jpg", "alt": "African technician inspecting an electrical control panel"},
-    {"image": "/static/img/media/african-field-worker.jpg", "alt": "African field worker assessing a rural project site"},
-    {"image": "/static/img/media/african-solar-worker.jpg", "alt": "African worker supporting a solar energy project"},
-    {"image": "/static/img/media/black-woman-engineer.jpg", "alt": "Black woman engineer in a technical workplace"},
-    {"image": "/static/img/media/african-construction-team.jpg", "alt": "African construction team building infrastructure"},
-    {"image": "/static/img/media/african-industrial-worker.jpg", "alt": "African industrial worker at technical equipment"},
-    {"image": "/static/img/media/african-solar-community.jpg", "alt": "African community beside a rural renewable-energy setting"},
-    {"image": "/static/img/media/african-water-project.jpg", "alt": "African worker carrying pipe for a community water project"},
-    {"image": "/static/img/media/africa-solar-landscape.jpg", "alt": "Solar panels across a rural African landscape"},
-    {"image": "/static/img/media/africa-power-lines.jpg", "alt": "Power lines across an African landscape"},
-    {"image": "/static/img/media/black-renewable-team.jpg", "alt": "Renewable-energy team silhouetted against wind turbines"},
-    {"image": "/static/img/media/african-woman-technology.jpg", "alt": "African woman using technology outdoors"},
-    {"image": "/static/img/media/black-man-solar.jpg", "alt": "Black solar technician working with a photovoltaic panel"},
-    {"image": "/static/img/media/african-wind-energy.jpg", "alt": "Renewable wind-energy infrastructure"},
-    {"image": "/static/img/media/solar-hillside.jpg", "alt": "Solar array across a green hillside landscape"},
-    {"image": "/static/img/media/community-water.jpg", "alt": "Community water infrastructure in a rural setting"},
-    {"image": "/static/img/media/waste-energy.jpg", "alt": "Waste materials prepared for sustainable energy recovery"},
-    {"image": "/static/img/media/policy-analysis.jpg", "alt": "Technical policy and project analysis documents"},
-    {"image": "/static/img/media/energy-framework.jpg", "alt": "Energy network and policy framework visual"},
-    {"image": "/static/img/media/implementation.jpg", "alt": "Engineer reviewing project implementation plans"},
+    {"image": "/static/img/media/policy-analysis.jpg", "alt": "Technical planning and project analysis documents"},
+    {"image": "/static/img/media/african-field-worker.jpg", "alt": "Field assessment in a rural landscape"},
+    {"image": "/static/img/media/african-engineering-team.jpg", "alt": "Engineering team agreeing a project brief"},
+    {"image": "/static/img/media/africa-solar-landscape.jpg", "alt": "Solar installation used to test project viability"},
+    {"image": "/static/img/media/african-electrician.jpg", "alt": "Electrical engineer inspecting a control panel"},
+    {"image": "/static/img/media/implementation.jpg", "alt": "Engineer preparing procurement and construction documents"},
+    {"image": "/static/img/media/african-construction-team.jpg", "alt": "Construction team delivering infrastructure works"},
+    {"image": "/static/img/media/african-industrial-worker.jpg", "alt": "Site monitoring of technical equipment"},
+    {"image": "/static/img/media/african-technology-team.jpg", "alt": "Project team completing handover documentation"},
+    {"image": "/static/img/media/black-woman-engineer.jpg", "alt": "Engineer coordinating a multi-consultant project"},
+    {"image": "/static/img/media/africa-power-lines.jpg", "alt": "Transmission infrastructure under client representation"},
+    {"image": "/static/img/media/black-technician-work.jpg", "alt": "Technician supporting quality assurance checks"},
+    {"image": "/static/img/media/african-solar-technician.jpg", "alt": "Lead engineer reviewing renewable energy works"},
+    {"image": "/static/img/media/energy-framework.jpg", "alt": "Energy systems context for specialist engineering support"},
+    {"image": "/static/img/media/african-woman-technology.jpg", "alt": "Health and safety awareness on an energy project"},
+    {"image": "/static/img/media/african-engineering-team.jpg", "alt": "Engineering team supporting project proceedings"},
 ]
 
 NAV = [
@@ -153,7 +201,7 @@ OFFICES = [
 STATS = [
     {"value": "2016", "label": "Established in Malawi"},
     {"value": "20+", "label": "Years combined expertise"},
-    {"value": "23", "label": "Specialist services"},
+    {"value": "16", "label": "Specialist services"},
     {"value": "16", "label": "Documented projects"},
 ]
 
@@ -201,44 +249,456 @@ LEADERSHIP = [
 ]
 
 SERVICES = [
-    {"slug": "feasibility-studies", "title": "Feasibility studies", "body": "Technical, financial and environmental viability assessments for energy and infrastructure projects.", "detail": "We test whether a project is worth building before capital is committed: resource assessment, technology options, capital and operating cost estimates, tariff and revenue modelling, and sensitivity analysis. The output is a clear go / no-go recommendation with the evidence behind it."},
-    {"slug": "system-design", "title": "System design", "body": "Solar PV, hybrid and micro-grid system design from concept to construction-ready drawings.", "detail": "From load profiling and yield simulation through electrical single-line diagrams, layout drawings, specifications and bills of quantities. Designs are engineered to be buildable, operable and maintainable in the local context."},
-    {"slug": "project-management", "title": "Project management", "body": "End-to-end delivery management covering scope, schedule, cost and quality.", "detail": "Owner-side project management: procurement support, contractor coordination, progress and cost control, risk management and reporting. We keep the client informed and the project on its critical path."},
-    {"slug": "technical-audits", "title": "Technical audits", "body": "Independent review and audit of existing installations, designs and contractor submissions.", "detail": "Site inspection, performance measurement and document review to confirm whether an installation or design meets its specification. Findings are reported as prioritised, actionable recommendations with indicative costs."},
-    {"slug": "environmental-assessments", "title": "Environmental assessments", "body": "ESIA, environmental management plans and statutory compliance support.", "detail": "Environmental and social impact assessment, environmental management plans, stakeholder engagement support and assistance through the statutory approval process in Malawi."},
-    {"slug": "energy-audits", "title": "Energy audits", "body": "Consumption analysis and efficiency roadmaps for commercial and industrial facilities.", "detail": "Metering, disaggregation of consumption, benchmarking and identification of efficiency measures ranked by payback. Delivered as a practical roadmap rather than a report that sits on a shelf."},
-    {"slug": "design-review", "title": "Design review", "body": "Second-opinion engineering review of third-party designs before capital commitment.", "detail": "An independent check of third-party designs for technical soundness, code compliance, over-specification and buildability, protecting clients from costly design errors before contracts are signed."},
-    {"slug": "procurement-support", "title": "Procurement support", "body": "Specifications, bills of quantities and tender evaluation for energy projects.", "detail": "Preparation of technical specifications, BoQs and tender documents, plus structured evaluation of bids against agreed criteria to make procurement defensible and transparent."},
-    {"slug": "construction-supervision", "title": "Construction supervision", "body": "Site supervision and quality assurance through commissioning.", "detail": "Site inspections, witness testing, snag management and commissioning oversight to ensure what is built matches what was designed and specified."},
-    {"slug": "renewable-energy-advisory", "title": "Renewable energy advisory", "body": "Solar, hydro, biomass and waste-to-energy opportunity assessment.", "detail": "Screening of renewable energy opportunities against resource, site, grid and commercial constraints, with a shortlist of viable options and next steps."},
-    {"slug": "energy-access-programmes", "title": "Energy access programmes", "body": "Micro-grid and off-grid programme design for rural and peri-urban communities.", "detail": "Demand assessment, technology selection, tariff and business-model design and implementation planning for community and programme-level energy access."},
-    {"slug": "waste-to-energy-advisory", "title": "Waste-to-energy advisory", "body": "Technical and commercial appraisal of waste-to-energy concepts.", "detail": "Assessment of feedstock availability, technology readiness, energy yield and commercial viability, giving clients a realistic view of what a waste-to-energy scheme can deliver."},
-    {"slug": "grid-interconnection-studies", "title": "Grid & interconnection studies", "body": "Load studies, interconnection readiness and grid-compliance assessment.", "detail": "Load and generation analysis, interconnection readiness checks and grid-compliance assessment for planned and existing generation projects."},
-    {"slug": "training-capacity-building", "title": "Training & capacity building", "body": "Practitioner training on renewable energy design, operation and maintenance.", "detail": "Tailored training for engineers, technicians and programme staff on renewable energy design fundamentals, operation, maintenance and safety."},
-    {"slug": "environmental-management", "title": "Environmental management", "body": "Ongoing environmental monitoring and management-plan implementation support.", "detail": "Environmental monitoring, management-plan implementation support and compliance reporting throughout project operation."},
-    {"slug": "independent-verification", "title": "Independent verification", "body": "Verification of performance claims, savings and regulatory compliance.", "detail": "Measurement and verification of performance claims and energy savings, and independent confirmation of regulatory compliance for financiers and regulators."},
-    {"slug": "due-diligence-reviews", "title": "Due-diligence reviews", "body": "Independent technical and commercial review of renewable energy projects.", "detail": "Technical due-diligence assessment of existing or proposed renewable energy projects, covering design, performance expectations, implementation risk and commercial evidence."},
-    {"slug": "statutory-inspections", "title": "Electrical inspections", "body": "Inspection of electrical and renewable energy systems for statutory standard compliance.", "detail": "Site inspection and technical review of electrical and renewable energy installations against statutory standards and applicable project requirements."},
-    {"slug": "electrical-fire-safety", "title": "Electrical & fire safety assessments", "body": "Assessment of electrical installations and fire safety risks.", "detail": "Assessment of electrical and fire-safety arrangements, identification of deficiencies and prioritised recommendations for risk reduction and compliance."},
-    {"slug": "emissions-accounting", "title": "Emissions accounting", "body": "Greenhouse-gas and emissions accounting for projects.", "detail": "Estimation and documentation of project emissions and avoided emissions to support environmental reporting, planning and investment decisions."},
-    {"slug": "waste-management", "title": "Waste management", "body": "Waste management assessment and planning.", "detail": "Waste-arising assessment, management planning and environmental compliance support for projects and facilities."},
-    {"slug": "environmental-policies", "title": "Environmental policy drafting", "body": "Development of environmental policies and management frameworks.", "detail": "Drafting of environmental policies and supporting management systems aligned with organisational objectives and regulatory requirements."},
-    {"slug": "project-evaluation", "title": "Mid-term & end-of-term evaluation", "body": "Independent evaluation of programme and project delivery.", "detail": "Mid-term and final evaluations assessing implementation, results, delivery effectiveness, sustainability and lessons learned for funders and implementing organisations."},
+    {
+        "slug": "planning-studies",
+        "group": "planning",
+        "title": "Planning studies, investigations and assessments",
+        "body": "Early studies that test whether a power, energy or environmental project should proceed.",
+        "detail": "We help clients decide whether a generation, transmission, distribution, renewable energy, efficiency or environmental project should go ahead. The work covers site inspection, available data, technical options, integration with existing infrastructure, financial implications and the next project stages.",
+        "scope": [
+            "Consult with the client and inspect the project site",
+            "Define the scope of work and gather drawings, data and plans",
+            "Carry out preliminary investigation, routing, location and planning",
+            "Assess existing electrical and energy infrastructure and how new works can connect",
+            "Advise on statutory requirements, surveys, tests and further investigations",
+            "Review financial and economic implications and outline next-stage timeframes",
+        ],
+        "stages": [
+            "Briefing and site inspection",
+            "Data gathering and preliminary investigation",
+            "Options, feasibility and integration assessment",
+            "Reporting and advice on the next stages",
+        ],
+        "deliverables": [
+            "Collated project information",
+            "Technical and financial feasibility report",
+            "List of consents and approvals",
+            "Schedule of surveys, tests and investigations",
+            "Timeframes for upcoming deliverables",
+        ],
+    },
+    {
+        "slug": "environmental-social-impact-assessment",
+        "group": "planning",
+        "title": "Environmental and Social Impact Assessment (ESIA)",
+        "body": "Project briefs, Terms of Reference, ESIA studies and the ESIA report.",
+        "detail": "FCCE supports clients by developing project briefs and submitting them to the environmental regulatory authority to obtain the Terms of Reference for the Environmental and Social Impact Assessment (ESIA). Thereafter FCCE conducts the relevant ESIA studies and produces the ESIA report for the project.",
+        "scope": [
+            "Develop the project brief for the proposed works",
+            "Submit the brief to the environmental regulatory authority",
+            "Obtain the Terms of Reference for the ESIA",
+            "Conduct the relevant environmental and social studies",
+            "Produce the ESIA report for the project",
+        ],
+        "stages": [
+            "Project brief preparation",
+            "Submission and Terms of Reference",
+            "ESIA studies",
+            "ESIA report",
+        ],
+        "deliverables": [
+            "Project brief",
+            "Terms of Reference for the ESIA",
+            "ESIA study findings",
+            "ESIA report",
+        ],
+    },
+    {
+        "slug": "inception",
+        "group": "design",
+        "title": "Inception",
+        "body": "Clarify client requirements, site conditions and the project brief before design begins.",
+        "detail": "At inception we establish what the client needs from a power, energy or environmental project: objectives, constraints, site conditions, required surveys and the approvals that will shape later design.",
+        "scope": [
+            "Help develop a clear project brief",
+            "Advise on procurement approach, rights, constraints and approvals",
+            "Define the scope of services and the scope of work",
+            "Inspect the site and identify surveys, tests and investigations needed for concept design",
+            "Check available data, drawings and plans",
+            "Advise on issues that could affect lifecycle cost",
+        ],
+        "stages": [
+            "Client briefing and initiation meetings",
+            "Site inspection and information review",
+            "Scope, approvals and investigation schedule",
+            "Agreement of services",
+        ],
+        "deliverables": [
+            "Agreed scope of services and scope of work",
+            "Report on site and functional requirements",
+            "Schedule of surveys, tests and investigations",
+            "Schedule of consents, approvals and timeframes",
+        ],
+    },
+    {
+        "slug": "concept-and-viability",
+        "group": "design",
+        "title": "Concept and viability",
+        "body": "Turn the brief into a workable concept, preliminary design and view of project viability.",
+        "detail": "We prepare the project concept for generation, networks, renewable energy, efficiency or environmental works: scope, scale, function, preliminary design, authority requirements, connections and cost estimates sufficient for a go-ahead decision.",
+        "scope": [
+            "Set concept design criteria and prepare the initial concept",
+            "Advise on further surveys, tests and investigations",
+            "Incorporate regulatory requirements, access, utilities and connections",
+            "Prepare process and preliminary designs suitable for costing and approval",
+            "Provide cost estimates and lifecycle costs where required",
+        ],
+        "stages": [
+            "Concept criteria and initial design",
+            "Regulatory and site constraints",
+            "Preliminary design and costing",
+            "Client and authority review",
+        ],
+        "deliverables": [
+            "Concept design",
+            "Process design where required",
+            "Preliminary design",
+            "Schedule of further investigations",
+            "Cost estimates where required",
+        ],
+    },
+    {
+        "slug": "design-development",
+        "group": "design",
+        "title": "Design development",
+        "body": "Develop the approved concept into detailed design, specifications and cost estimates.",
+        "detail": "We take an approved concept through detailed design for electrical power, energy and environmental projects, including drawings, outline specifications, cost control and submissions for approval.",
+        "scope": [
+            "Incorporate client and authority requirements into the design",
+            "Coordinate with other consultants’ designs",
+            "Prepare design development drawings, technical details and outline specifications",
+            "Review cost and prepare detailed construction estimates",
+            "Submit design documentation for approval",
+        ],
+        "stages": [
+            "Design coordination",
+            "Detailed drawings and specifications",
+            "Cost review",
+            "Authority submission",
+        ],
+        "deliverables": [
+            "Design development drawings",
+            "Outline specifications",
+            "Authority submission drawings and reports",
+            "Detailed estimates of construction cost",
+        ],
+    },
+    {
+        "slug": "documentation-and-procurement",
+        "group": "delivery",
+        "title": "Documentation and procurement",
+        "body": "Specifications, working drawings, tender documents and contractor selection.",
+        "detail": "We prepare the documents needed to procure contractors for power, energy and environmental works, keep the design within budget, and help evaluate tenders and assemble contract documents.",
+        "scope": [
+            "Prepare specifications and working drawings",
+            "Coordinate services design and check estimates against budget",
+            "Formulate the procurement strategy and tender documents",
+            "Assist with tender invitations, evaluation and recommendations",
+            "Help prepare contract documentation and check proposed products against the design",
+        ],
+        "stages": [
+            "Specifications and working drawings",
+            "Procurement strategy",
+            "Tender and evaluation",
+            "Contract documentation",
+        ],
+        "deliverables": [
+            "Specifications",
+            "Working drawings",
+            "Budget construction cost",
+            "Tender documentation",
+            "Tender evaluation report and recommendation",
+            "Contract documentation",
+        ],
+    },
+    {
+        "slug": "contract-administration",
+        "group": "delivery",
+        "title": "Contract administration and inspection",
+        "body": "Supervise construction, inspect the works and administer the contract through practical completion.",
+        "detail": "During construction we administer the contract, inspect work against the design, review quality records, clarify details, support payment valuations and issue practical completion and defects lists.",
+        "scope": [
+            "Attend site handover and issue construction documentation",
+            "Inspect the works and witness tests",
+            "Clarify details and issue contract instructions",
+            "Support financial control, variations and payment valuations",
+            "Review contractor drawings, manuals and warranties",
+            "Inspect for practical completion and compile defects lists",
+        ],
+        "stages": [
+            "Site handover and documentation issue",
+            "Inspection, testing and contract administration",
+            "Payment and variation support",
+            "Practical completion",
+        ],
+        "deliverables": [
+            "Construction documentation and drawing register",
+            "Contract instructions",
+            "Financial control reports and payment valuations",
+            "Practical completion and defects list",
+            "Certificates of compliance where required",
+        ],
+    },
+    {
+        "slug": "construction-monitoring",
+        "group": "delivery",
+        "title": "Construction monitoring",
+        "body": "Agree the right level of site monitoring so works can be checked before they are covered up.",
+        "detail": "We agree with the client how often the site should be visited and how closely materials and workmanship should be checked. Monitoring can be periodic, part-time or full-time, depending on the works, location and quality risk.",
+        "scope": [
+            "Agree the level, frequency and duration of site visits",
+            "Review materials, work procedures and completed work against the contract",
+            "Provide design clarifications during construction",
+            "Increase monitoring where quality risk requires it",
+        ],
+        "stages": [
+            "Agree the monitoring arrangement",
+            "Periodic, part-time or full-time site monitoring",
+            "Review and clarification during construction",
+        ],
+        "deliverables": [
+            "Agreed construction monitoring arrangement",
+            "Site inspection records",
+            "Technical clarifications",
+            "Quality review comments",
+        ],
+    },
+    {
+        "slug": "close-out",
+        "group": "delivery",
+        "title": "Close-out",
+        "body": "Complete handover with defects closed, as-built records, manuals and final accounts.",
+        "detail": "At close-out we verify defect rectification, assemble operating information and as-built records, and complete the final documentation needed to operate the power, energy or environmental asset.",
+        "scope": [
+            "Inspect and verify rectification of defects",
+            "Review completion valuations and certificates",
+            "Prepare or procure operating manuals, guarantees and warranties",
+            "Prepare or procure as-built drawings and documentation",
+            "Conclude final accounts where relevant",
+        ],
+        "stages": [
+            "Defects close-out",
+            "Handover documentation",
+            "Final account",
+        ],
+        "deliverables": [
+            "Completion lists",
+            "Operations and maintenance manuals, guarantees and warranties",
+            "As-built drawings and documentation",
+            "Final accounts",
+        ],
+    },
+    {
+        "slug": "engineering-management",
+        "group": "assurance",
+        "title": "Engineering management services",
+        "body": "Lead a multi-consultant team from project brief through design, procurement, construction and close-out.",
+        "detail": "Where FCCE acts as principal consultant, we coordinate other consultants, programmes, approvals and reporting so the client has one engineering lead across the project stages.",
+        "scope": [
+            "Facilitate the project brief, procurement policy and consultant appointments",
+            "Coordinate concept, design and documentation programmes",
+            "Manage procurement recommendations and contract assembly",
+            "Monitor construction progress, payments, claims and completion",
+            "Coordinate close-out documents and the project close-out report",
+        ],
+        "stages": [
+            "Inception and consultant coordination",
+            "Concept, design and procurement",
+            "Construction administration",
+            "Close-out",
+        ],
+        "deliverables": [
+            "Project brief and agreed scopes",
+            "Programmes and meeting records",
+            "Tender recommendations and contract documents",
+            "Progress reports and payment certificates",
+            "Project close-out report",
+        ],
+    },
+    {
+        "slug": "principal-agent",
+        "group": "assurance",
+        "title": "Principal agent of the client",
+        "body": "Act for the client during procurement and construction, alongside the normal engineering role.",
+        "detail": "When appointed as principal agent, we represent the client in procurement and construction: strategy, tender process, site handover, programme, payments, claims and close-out.",
+        "scope": [
+            "Agree procurement strategy and programme",
+            "Help manage tendering and recommend contractors",
+            "Arrange site handover and administer construction documentation",
+            "Monitor programme, quality, cost variations and claims",
+            "Issue completion documents and coordinate final accounts",
+        ],
+        "stages": [
+            "Procurement",
+            "Construction administration",
+            "Close-out",
+        ],
+        "deliverables": [
+            "Procurement programme",
+            "Contract documentation",
+            "Payment certificates and progress reports",
+            "Practical completion certificate",
+            "Project close-out report",
+        ],
+    },
+    {
+        "slug": "quality-assurance",
+        "group": "assurance",
+        "title": "Quality assurance",
+        "body": "Set and monitor a quality system for the project, over and above routine site inspection.",
+        "detail": "Where the client wants a defined quality management or quality assurance service, we agree the system in writing and apply it alongside construction monitoring.",
+        "scope": [
+            "Define the quality assurance service with the client",
+            "Agree procedures with consultants and contractors",
+            "Monitor implementation during design and construction",
+        ],
+        "stages": [
+            "Agree the quality arrangement",
+            "Monitor implementation",
+            "Report on quality performance",
+        ],
+        "deliverables": [
+            "Agreed quality assurance arrangements",
+            "Quality monitoring records",
+            "Quality reports",
+        ],
+    },
+    {
+        "slug": "lead-professional-engineer",
+        "group": "assurance",
+        "title": "Lead professional engineer",
+        "body": "Lead a team of engineers in the same discipline and coordinate design, programme and cost.",
+        "detail": "If the client appoints FCCE to lead a joint venture or team of engineers, we take responsibility for overall administration, design coordination, programming and financial control of the engineering services.",
+        "scope": [
+            "Administer all sections of the engineering services",
+            "Coordinate design, programme and financial control",
+            "Process payment certificates or recommendations",
+        ],
+        "stages": [
+            "Team coordination",
+            "Design and cost control",
+            "Payment recommendations",
+        ],
+        "deliverables": [
+            "Coordinated engineering programme",
+            "Integrated design information",
+            "Payment certificates or recommendations",
+        ],
+    },
+    {
+        "slug": "additional-specialist-services",
+        "group": "assurance",
+        "title": "Additional specialist services",
+        "body": "Surveys, specialist investigations, valuations, wayleaves and other agreed support beyond standard services.",
+        "detail": "Some tasks sit outside the standard appointment and are agreed in writing when needed. These can include surveys and tests, valuations, wayleaves, extra authority approvals, specialist manuals, tariff reviews and other support for power, energy and environmental projects.",
+        "scope": [
+            "Topographical, environmental and laboratory investigations arranged for the client",
+            "Valuations, wayleaves and arrangements for services or infrastructure",
+            "Extra work arising from authority decisions or project scope changes",
+            "Specialist manuals, record drawings, tariff reviews and targeted procurement support",
+        ],
+        "stages": [
+            "Agree the additional scope in writing",
+            "Carry out the specialist task",
+            "Report and hand over the agreed outputs",
+        ],
+        "deliverables": [
+            "Investigation and survey reports",
+            "Valuation or authority submission documents",
+            "Specialist manuals or record drawings",
+            "Other outputs agreed for the assignment",
+        ],
+    },
+    {
+        "slug": "health-and-safety-support",
+        "group": "assurance",
+        "title": "Health and safety support",
+        "body": "Help the client meet health and safety duties on electrical power, energy and environmental projects.",
+        "detail": "Where the client asks FCCE to support health and safety duties, we arrange for the contractor to provide evidence of compliance and carry out the agreed client-side duties for the project.",
+        "scope": [
+            "Arrange documentary evidence of contractor health and safety compliance",
+            "Carry out agreed client-side health and safety duties",
+        ],
+        "stages": [
+            "Agree the health and safety appointment",
+            "Monitor contractor compliance evidence",
+            "Report to the client",
+        ],
+        "deliverables": [
+            "Compliance records",
+            "Health and safety reports",
+        ],
+    },
+    {
+        "slug": "proceedings-support",
+        "group": "assurance",
+        "title": "Proceedings and statutory support",
+        "body": "Support statutory approvals and, where agreed, mediation, arbitration or related proceedings.",
+        "detail": "Where agreed, we help with statutory approvals, licences or permits, and support the client in mediation, arbitration or similar proceedings connected with the engineering works.",
+        "scope": [
+            "Assist with statutory approvals, licences or permits",
+            "Support contemplated or actual mediation, arbitration or related proceedings",
+            "Attend hearings or similar bodies where the client requires it",
+        ],
+        "stages": [
+            "Agree the support required",
+            "Prepare technical input",
+            "Attend or support the proceedings",
+        ],
+        "deliverables": [
+            "Technical submissions",
+            "Supporting reports",
+            "Attendance records where required",
+        ],
+    },
 ]
 
 DELIVERABLES = [
-    "Technical and economic feasibility reports",
-    "Engineering design reports",
-    "Detailed design and layout drawings",
-    "Project specifications",
-    "Bills of quantities",
+    "Technical and financial feasibility reports",
     "Project briefs",
-    "Environmental and social management and monitoring plans",
-    "Environmental briefs",
-    "Environmental and social impact assessment reports",
-    "Training manuals",
-    "Competency documentation",
+    "ESIA Terms of Reference support and ESIA reports",
+    "Concept and preliminary designs",
+    "Design development drawings and specifications",
+    "Cost estimates",
+    "Tender documentation and evaluation reports",
+    "Construction monitoring and inspection records",
+    "Practical completion and defects lists",
+    "As-built drawings and operating manuals",
+    "Project close-out reports",
 ]
+
+FEATURED_SERVICE_SLUGS = (
+    "environmental-social-impact-assessment",
+    "planning-studies",
+    "design-development",
+    "documentation-and-procurement",
+    "contract-administration",
+    "construction-monitoring",
+)
+
+for _service, _media in zip(SERVICES, SERVICE_MEDIA):
+    _service["image"] = _media["image"]
+    _service["alt"] = _media["alt"]
+
+FEATURED_SERVICES = [
+    next(service for service in SERVICES if service["slug"] == slug)
+    for slug in FEATURED_SERVICE_SLUGS
+]
+
+for _stat in STATS:
+    if _stat["label"] == "Specialist services":
+        _stat["value"] = str(len(SERVICES))
+
+SERVICE_REDIRECTS = {
+    "feasibility-studies": "planning-studies",
+    "environmental-assessments": "environmental-social-impact-assessment",
+    "system-design": "design-development",
+    "design-review": "design-development",
+    "procurement-support": "documentation-and-procurement",
+    "construction-supervision": "contract-administration",
+    "project-management": "engineering-management",
+    "environmental-management": "environmental-social-impact-assessment",
+}
 
 CLIENTS = [
     {"title": "Companies", "body": "Private and public companies requiring engineering, energy or environmental advice."},

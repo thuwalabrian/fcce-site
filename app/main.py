@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.middleware.gzip import GZipMiddleware
@@ -57,7 +57,7 @@ def organization_schema(site_url: str) -> dict:
             "postalCode": "31208",
         },
         "areaServed": ["Malawi", "Southern Africa", "Africa"],
-        "slogan": "The future is green",
+        "slogan": content.MOTTO,
         "knowsAbout": ["Sustainable energy", "Electrical power", "Renewable energy", "Environmental assessment", "Project management"],
         "contactPoint": [{
             "@type": "ContactPoint",
@@ -98,7 +98,7 @@ def render(request: Request, template: str, status_code: int = 200, **context) -
         "email": content.EMAIL,
         "hero_image": content.HERO_IMAGE,
         "canonical_url": canonical_url,
-        "social_image_url": site_url + "/static/img/media/solar-hillside.jpg",
+        "social_image_url": site_url + content.HERO_IMAGE,
         "structured_data": json.dumps(structured_data, ensure_ascii=False),
     })
     return templates.TemplateResponse(request=request, name=template, context=context, status_code=status_code)
@@ -149,6 +149,10 @@ async def services(request: Request):
 
 @app.get("/services/{slug}", response_class=HTMLResponse)
 async def service_detail(request: Request, slug: str):
+    redirect_slug = content.SERVICE_REDIRECTS.get(slug)
+    if redirect_slug:
+        return RedirectResponse(url="/services/" + redirect_slug, status_code=301)
+
     service = next((s for s in content.SERVICES if s["slug"] == slug), None)
     if service is None:
         return render(request, "pages/not_found.html", page="404", status_code=404, robots="noindex,nofollow")
