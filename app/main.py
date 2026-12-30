@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -22,6 +23,17 @@ app.add_middleware(GZipMiddleware, minimum_size=500)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
+
+
+def _asset_version(relative_path: str) -> str:
+    digest = hashlib.sha256((BASE_DIR / relative_path).read_bytes()).hexdigest()
+    return digest[:12]
+
+
+ASSET_VERSION = {
+    "css": _asset_version("static/css/styles.css"),
+    "js": _asset_version("static/js/main.js"),
+}
 
 
 @app.on_event("startup")
@@ -97,6 +109,7 @@ def render(request: Request, template: str, status_code: int = 200, **context) -
         "offices": content.OFFICES,
         "email": content.EMAIL,
         "hero_image": content.HERO_IMAGE,
+        "asset_version": ASSET_VERSION,
         "canonical_url": canonical_url,
         "social_image_url": site_url + content.HERO_IMAGE,
         "structured_data": json.dumps(structured_data, ensure_ascii=False),

@@ -667,23 +667,9 @@ DELIVERABLES = [
     "Project close-out reports",
 ]
 
-FEATURED_SERVICE_SLUGS = (
-    "environmental-social-impact-assessment",
-    "planning-studies",
-    "design-development",
-    "documentation-and-procurement",
-    "contract-administration",
-    "construction-monitoring",
-)
-
 for _service, _media in zip(SERVICES, SERVICE_MEDIA):
     _service["image"] = _media["image"]
     _service["alt"] = _media["alt"]
-
-FEATURED_SERVICES = [
-    next(service for service in SERVICES if service["slug"] == slug)
-    for slug in FEATURED_SERVICE_SLUGS
-]
 
 for _stat in STATS:
     if _stat["label"] == "Specialist services":
