@@ -57,6 +57,9 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     assert f'rel="canonical" href="{SITE_URL}/about"' in about
     assert 'action="/contact"' in contact
     assert 'method="post"' in contact
+    assert "https://www.google.com/maps?q=-13.865918,33.760748" in contact
+    assert "Open in Google Maps" in contact
+    assert "+265 992 770 811" in contact
     assert SITE_URL in sitemap
     assert f"{SITE_URL}/services/{SERVICES[0]['slug']}" in sitemap
     assert f"Sitemap: {SITE_URL}/sitemap.xml" in robots
@@ -67,6 +70,30 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
 
     assert (dist / "static" / "css" / "styles.css").is_file()
     assert "/static/css/styles.css?v=" in about
+
+
+def test_built_html_does_not_reference_old_contact_details(tmp_path):
+    dist = tmp_path / "dist"
+    _build(dist)
+    banned = (
+        "888 107 134",
+        "888107134",
+        "Plot No. 43/793",
+        "Area 43",
+        "P.O. Box 31208",
+        "Crisis Nursery Road",
+        "Chimaliro",
+        "Mzuzu",
+    )
+    offenders = []
+    for path in dist.rglob("*"):
+        if path.suffix.lower() not in {".html", ".xml", ".txt"}:
+            continue
+        text = path.read_text(encoding="utf-8")
+        hits = [item for item in banned if item in text]
+        if hits:
+            offenders.append(f"{path.relative_to(dist)}: {', '.join(hits)}")
+    assert offenders == []
 
 
 def test_built_html_does_not_reference_onrender(tmp_path):

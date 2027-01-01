@@ -181,22 +181,14 @@ NAV = [
     {"label": "Contact", "href": "/contact", "key": "contact"},
 ]
 
-OFFICES = [
-    {
-        "name": "Lilongwe",
-        "role": "Headquarters",
-        "address_lines": ["Plot No. 43/793, Area 43", "P.O. Box 31208, Lilongwe 3", "Malawi"],
-        "phone": "+265 888 107 134",
-        "whatsapp": "265888107134",
-    },
-    {
-        "name": "Mzuzu",
-        "role": "Regional Office",
-        "address_lines": ["Crisis Nursery Road 003", "Chimaliro, Mzuzu", "Malawi"],
-        "phone": "+265 992 770 811",
-        "whatsapp": "265992770811",
-    },
-]
+PHONE = "+265 992 770 811"
+PHONE_TEL = "+265992770811"
+WHATSAPP = "265992770811"
+LOCATION_LABEL = "Lilongwe, Malawi"
+MAP_LAT = -13.865918
+MAP_LNG = 33.760748
+MAPS_URL = "https://maps.app.goo.gl/GD1DAmowbcDApueGA"
+MAP_EMBED_URL = "https://www.google.com/maps?q=-13.865918,33.760748&z=16&output=embed"
 
 STATS = [
     {"value": "2016", "label": "Established in Malawi"},

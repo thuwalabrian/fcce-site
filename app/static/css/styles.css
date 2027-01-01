@@ -1045,19 +1045,31 @@ body.nav-open .site-header {
 .contact-offices { padding-top: clamp(1.25rem, 2.5vw, 1.9rem); }
 .contact-offices .display,
 .contact-form-wrap .display { font-size: clamp(1.85rem, 2.8vw, 2.45rem); }
-.office-grid { display: grid; gap: 0.8rem; margin-top: 1.1rem; }
-.office-card {
-  padding: 1.25rem 1.2rem 1.3rem;
-  background: var(--paper);
+.location-lede { margin: 0.7rem 0 0; color: var(--muted); }
+.location-map {
+  margin-top: 1.1rem;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 16px;
+  background: var(--paper);
+  aspect-ratio: 4 / 3;
 }
-.office-card h3 { font-size: 1.4rem; }
-.office-role { margin: 0.25rem 0 0.7rem; color: var(--leaf); font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; }
-.office-card address { font-style: normal; color: var(--muted); margin-bottom: 0.75rem; }
-.office-phone { display: block; margin-bottom: 0.35rem; font-weight: 700; text-decoration: none; }
-.office-phone:hover { color: var(--leaf); }
+.location-map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.location-map-link { margin: 0.85rem 0 0; }
+.location-map-link .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0;
+}
 .contact-direct { margin-top: 1rem; display: grid; gap: 0.45rem; }
+.contact-direct a { text-decoration: none; font-weight: 700; }
+.contact-direct a:hover { color: var(--leaf); }
 .contact-direct p { margin: 0; }
 .contact-label { display: inline-block; min-width: 5rem; color: var(--muted); font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .contact-form-wrap {

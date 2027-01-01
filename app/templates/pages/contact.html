@@ -1,29 +1,29 @@
 {% extends "base.html" %}
 {% block title %}Contact — FC Consulting Engineers{% endblock %}
-{% block description %}Contact FCCE in Lilongwe or Mzuzu. Email info@fcceconsultingmw.com, call, WhatsApp or request a callback.{% endblock %}
+{% block description %}Contact FCCE in Lilongwe, Malawi. Email info@fcceconsultingmw.com, call, WhatsApp or request a callback.{% endblock %}
 
 {% block content %}
 <section class="page-hero">
   <div class="container">
     <p class="eyebrow reveal">Contact</p>
     <h1 class="page-title reveal">Let’s talk about <span class="accent">your project.</span></h1>
-    <p class="page-lede reveal">Two offices in Malawi. Call, email, WhatsApp us, or request a callback and we’ll come back to you.</p>
+    <p class="page-lede reveal">Based in Lilongwe, Malawi. Call, email, WhatsApp us, or request a callback and we’ll come back to you.</p>
     <ul class="contact-hero-facts reveal">
       <li>
-        <span>Lilongwe</span>
-        <a href="tel:{{ offices[0].phone | replace(' ', '') }}">{{ offices[0].phone }}</a>
+        <span>Phone</span>
+        <a href="tel:{{ phone_tel }}">{{ phone }}</a>
       </li>
       <li>
-        <span>Mzuzu</span>
-        <a href="tel:{{ offices[1].phone | replace(' ', '') }}">{{ offices[1].phone }}</a>
+        <span>WhatsApp</span>
+        <a href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener">{{ phone }}</a>
       </li>
       <li>
         <span>Email</span>
         <a href="mailto:{{ email }}">{{ email }}</a>
       </li>
       <li>
-        <span>Headquarters</span>
-        <strong>{{ offices[0].address_lines | join(", ") }}</strong>
+        <span>Location</span>
+        <strong>{{ location_label }}</strong>
       </li>
     </ul>
   </div>
@@ -32,23 +32,23 @@
 <section class="section sheet">
   <div class="container contact-grid">
     <div class="contact-offices reveal">
-      <h2 class="display">Our offices</h2>
-      <div class="office-grid">
-        {% for office in offices %}
-        <article class="office-card">
-          <h3>{{ office.name }}</h3>
-          <p class="office-role">{{ office.role }}</p>
-          <address>
-            {% for line in office.address_lines %}
-            {{ line }}{% if not loop.last %}<br>{% endif %}
-            {% endfor %}
-          </address>
-          <a href="tel:{{ office.phone | replace(' ', '') }}" class="office-phone">{{ office.phone }}</a>
-          <a href="https://wa.me/{{ office.whatsapp }}" target="_blank" rel="noopener" class="text-link">WhatsApp {{ office.name }}</a>
-        </article>
-        {% endfor %}
+      <h2 class="display">Our location</h2>
+      <p class="location-lede">Find FC Consulting Engineers in {{ location_label }}.</p>
+      <div class="location-map">
+        <iframe
+          src="{{ map_embed_url }}"
+          title="Map of FC Consulting Engineers in Lilongwe, Malawi"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
       </div>
+      <p class="location-map-link">
+        <a href="{{ maps_url }}" target="_blank" rel="noopener" class="text-link">Open in Google Maps</a>
+      </p>
       <div class="contact-direct">
+        <p><span class="contact-label">Phone</span> <a href="tel:{{ phone_tel }}">{{ phone }}</a></p>
+        <p><span class="contact-label">WhatsApp</span> <a href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener">{{ phone }}</a></p>
         <p><span class="contact-label">Email</span> <a href="mailto:{{ email }}">{{ email }}</a></p>
         <p><span class="contact-label">Webmail</span> <a href="https://fcceconsultingmw.com/webmail" target="_blank" rel="noopener">Sign in</a></p>
       </div>

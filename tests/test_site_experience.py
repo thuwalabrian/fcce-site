@@ -31,7 +31,9 @@ def test_homepage_has_editorial_hero_and_services(client):
     assert "Planning &amp; assessment" in response.text
     assert "ESIA" in response.text
     assert "Start a project" in response.text
-    assert "Call +265 888 107 134" in response.text
+    assert "Call +265 992 770 811" in response.text
+    assert 'href="tel:+265992770811"' in response.text
+    assert "888 107 134" not in response.text
     assert "/static/css/styles.css?v=" in response.text
     assert "/static/js/main.js?v=" in response.text
     assert "Planning, ESIA, design and delivery." not in response.text
@@ -113,6 +115,36 @@ def test_featured_project_profiles_show_only_documented_scope(client, slug, scop
 
     assert response.status_code == 200
     assert scope_item in response.text
+
+
+def test_contact_page_shows_map_and_single_phone_number(client):
+    response = client.get("/contact")
+    homepage = client.get("/")
+
+    assert response.status_code == 200
+    assert "Our location" in response.text
+    assert "Our offices" not in response.text
+    assert 'src="https://www.google.com/maps?q=-13.865918,33.760748&amp;z=16&amp;output=embed"' in response.text
+    assert 'loading="lazy"' in response.text
+    assert 'title="Map of FC Consulting Engineers in Lilongwe, Malawi"' in response.text
+    assert 'referrerpolicy="no-referrer-when-downgrade"' in response.text
+    assert 'href="https://maps.app.goo.gl/GD1DAmowbcDApueGA"' in response.text
+    assert "Open in Google Maps" in response.text
+    assert "+265 992 770 811" in response.text
+    assert 'href="tel:+265992770811"' in response.text
+    assert 'href="https://wa.me/265992770811"' in response.text
+    assert "Lilongwe, Malawi" in response.text
+    for page in (response.text, homepage.text):
+        assert "888 107 134" not in page
+        assert "888107134" not in page
+        assert "Plot No. 43/793" not in page
+        assert "Area 43" not in page
+        assert "Crisis Nursery Road" not in page
+        assert "Mzuzu" not in page
+        assert "PostalAddress" in page
+        assert "31208" not in page
+    assert '"latitude": -13.865918' in response.text
+    assert '"longitude": 33.760748' in response.text
 
 
 def test_callback_form_keeps_the_request_simple_and_accessible(client):
