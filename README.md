@@ -1,6 +1,8 @@
 # FC Consulting Engineers website
 
-FastAPI website packaged as a portable container. Contact requests are stored in PostgreSQL when `DATABASE_URL` is configured, with SQLite retained for local development. SMTP callback notifications are supported.
+The public site is a FastAPI + Jinja application. Production hosting is moving to **Cloudflare Pages** (static HTML plus a contact Pages Function). The FastAPI app, Docker image and `render.yaml` remain available as a fallback.
+
+Contact requests on Pages are stored in Cloudflare D1. The FastAPI fallback still stores submissions in PostgreSQL when `DATABASE_URL` is configured, with SQLite retained for local development. SMTP callback notifications are supported on the FastAPI fallback; Pages can optionally notify through Resend.
 
 ## Local development without Docker
 
@@ -44,6 +46,50 @@ pg_restore --clean --if-exists --no-owner --no-acl --dbname="$DATABASE_URL" fcce
 
 This policy covers backup artifacts only. Set a separate legal retention period for live contact records before production launch.
 
+## Cloudflare Pages
+
+The Jinja templates stay the source of truth. `scripts/build_static.py` renders every public route with the FastAPI app into `dist/`:
+
+- slashless pages such as `/about` from `about.html` (Cloudflare Pages redirects `/about.html` to `/about`)
+- every service and project detail page
+- `404.html`, `sitemap.xml`, `robots.txt`, `_redirects`, and `static/` with the existing content-hashed asset URLs
+- canonical URLs, Open Graph tags and the sitemap using `FCCE_SITE_URL` (default `https://fcce-site.pages.dev`)
+
+The callback form still posts to `/contact` with no JavaScript required. `functions/contact.js` validates the submission, applies the honeypot and a per-IP rate limit, stores the row in the D1 database bound as `DB`, then redirects to `/contact?sent=1#callback`, `/contact?error=1#callback` or `/contact?rate_limited=1#callback`. Optional email runs only when both `RESEND_API_KEY` and `CONTACT_NOTIFY_TO` are set.
+
+### Build and deploy
+
+1. Install Python dependencies and build the static site:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python scripts/build_static.py
+```
+
+2. Apply the schema in `migrations/0001_contact.sql` to a local D1 database for preview. The remote `fcce-contact` database already has this migration applied.
+
+```bash
+npx wrangler d1 migrations apply fcce-contact --local
+```
+
+3. Deploy the `dist/` folder (Pages picks up `functions/` automatically):
+
+```bash
+npx wrangler pages deploy dist
+```
+
+Local preview with the contact Function and a local D1 database:
+
+```bash
+python scripts/build_static.py
+npx wrangler d1 migrations apply fcce-contact --local
+npx wrangler pages dev dist
+```
+
+Optional Pages environment variables: `RESEND_API_KEY`, `CONTACT_NOTIFY_TO`, `CONTACT_NOTIFY_FROM`, and `RATE_LIMIT_SECRET`. The form works when the email variables are unset.
+
+`wrangler.toml` sets `name = "fcce-site"`, `pages_build_output_dir = "dist"`, and the D1 binding `DB` for database `fcce-contact` (`database_id` `4621c002-7d20-4997-96ff-9d4c04e0635b`).
+
 ## Remote container validation
 
-Push a branch to run `.github/workflows/container-ci.yml`. GitHub-hosted CI runs tests against PostgreSQL, builds the Docker image, and smoke-tests it. No Docker installation is needed on your computer.
+Push a branch to run `.github/workflows/container-ci.yml`. GitHub-hosted CI runs tests against PostgreSQL, builds the static Pages output, builds the Docker image, and smoke-tests it. No Docker installation is needed on your computer.

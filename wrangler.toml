@@ -1,0 +1,8 @@
+name = "fcce-site"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-31"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fcce-contact"
+database_id = "4621c002-7d20-4997-96ff-9d4c04e0635b"
