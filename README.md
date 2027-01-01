@@ -66,20 +66,13 @@ python -m pip install -r requirements-dev.txt
 python scripts/build_static.py
 ```
 
-2. Create the D1 database (once) and put the returned `database_id` into `wrangler.toml`:
-
-```bash
-npx wrangler d1 create fcce-contact
-```
-
-3. Apply the schema in `migrations/0001_contact.sql`:
+2. Apply the schema in `migrations/0001_contact.sql` to a local D1 database for preview. The remote `fcce-contact` database already has this migration applied.
 
 ```bash
 npx wrangler d1 migrations apply fcce-contact --local
-npx wrangler d1 migrations apply fcce-contact --remote
 ```
 
-4. Deploy the `dist/` folder (Pages picks up `functions/` automatically):
+3. Deploy the `dist/` folder (Pages picks up `functions/` automatically):
 
 ```bash
 npx wrangler pages deploy dist
@@ -89,12 +82,13 @@ Local preview with the contact Function and a local D1 database:
 
 ```bash
 python scripts/build_static.py
+npx wrangler d1 migrations apply fcce-contact --local
 npx wrangler pages dev dist
 ```
 
 Optional Pages environment variables: `RESEND_API_KEY`, `CONTACT_NOTIFY_TO`, `CONTACT_NOTIFY_FROM`, and `RATE_LIMIT_SECRET`. The form works when the email variables are unset.
 
-`wrangler.toml` sets `name = "fcce-site"`, `pages_build_output_dir = "dist"`, and the D1 binding `DB` for database `fcce-contact`. The committed `database_id` is a placeholder and must be replaced before a remote deploy.
+`wrangler.toml` sets `name = "fcce-site"`, `pages_build_output_dir = "dist"`, and the D1 binding `DB` for database `fcce-contact` (`database_id` `4621c002-7d20-4997-96ff-9d4c04e0635b`).
 
 ## Remote container validation
 
