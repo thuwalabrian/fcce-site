@@ -31,10 +31,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
       - name: Run tests against PostgreSQL
         run: python -m pytest -q
+      - name: Build static Cloudflare Pages output
+        env:
+          FCCE_SITE_URL: https://fcce-site.pages.dev
+        run: python scripts/build_static.py
       - name: Build container image
         run: docker build --tag fcce-site:ci .
       - name: Start container

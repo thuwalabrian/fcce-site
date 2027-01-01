@@ -1,0 +1,13 @@
+{
+  "name": "fcce-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python scripts/build_static.py",
+    "pages:dev": "npx wrangler pages dev dist",
+    "pages:deploy": "npx wrangler pages deploy dist"
+  },
+  "devDependencies": {
+    "wrangler": "^4.54.0"
+  }
+}

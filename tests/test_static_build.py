@@ -1,0 +1,81 @@
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+from app.site_content import PROJECT_CATALOGUE, SERVICE_REDIRECTS, SERVICES
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE_URL = "https://fcce-site.pages.dev"
+
+
+def _build(dist: Path) -> None:
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build_static.py"), "--dist", str(dist), "--site-url", SITE_URL],
+        check=True,
+        cwd=ROOT,
+    )
+
+
+def test_static_build_writes_pages_assets_and_redirects(tmp_path):
+    dist = tmp_path / "dist"
+    _build(dist)
+
+    expected = [
+        dist / "index.html",
+        dist / "about.html",
+        dist / "services.html",
+        dist / "projects.html",
+        dist / "contact.html",
+        dist / "404.html",
+        dist / "sitemap.xml",
+        dist / "robots.txt",
+        dist / "_redirects",
+        dist / "static" / "css" / "styles.css",
+        dist / "static" / "js" / "main.js",
+        dist / "static" / "img" / "favicon.png",
+    ]
+    expected.extend(dist / "services" / f"{service['slug']}.html" for service in SERVICES)
+    expected.extend(dist / "projects" / f"{project['slug']}.html" for project in PROJECT_CATALOGUE)
+    missing = [str(path.relative_to(dist)) for path in expected if not path.is_file()]
+    assert missing == []
+
+    home = (dist / "index.html").read_text(encoding="utf-8")
+    contact = (dist / "contact.html").read_text(encoding="utf-8")
+    about = (dist / "about.html").read_text(encoding="utf-8")
+    sitemap = (dist / "sitemap.xml").read_text(encoding="utf-8")
+    robots = (dist / "robots.txt").read_text(encoding="utf-8")
+    redirects = (dist / "_redirects").read_text(encoding="utf-8")
+    not_found = (dist / "404.html").read_text(encoding="utf-8")
+
+    assert 'data-hero-rotator' in home
+    assert home.count("data-hero-slide") == 4
+    assert "/static/css/styles.css?v=" in home
+    assert "/static/js/main.js?v=" in home
+    assert f'rel="canonical" href="{SITE_URL}/"' in home
+    assert f'rel="canonical" href="{SITE_URL}/about"' in about
+    assert 'action="/contact"' in contact
+    assert 'method="post"' in contact
+    assert SITE_URL in sitemap
+    assert f"{SITE_URL}/services/{SERVICES[0]['slug']}" in sitemap
+    assert f"Sitemap: {SITE_URL}/sitemap.xml" in robots
+    assert "We couldn’t find" in not_found
+    assert "/about/ /about 301" in redirects
+    for old_slug, new_slug in SERVICE_REDIRECTS.items():
+        assert f"/services/{old_slug} /services/{new_slug} 301" in redirects
+
+    assert (dist / "static" / "css" / "styles.css").is_file()
+    assert "/static/css/styles.css?v=" in about
+
+
+def test_built_html_does_not_reference_onrender(tmp_path):
+    dist = tmp_path / "dist"
+    _build(dist)
+    offenders = []
+    for path in dist.rglob("*"):
+        if path.suffix.lower() not in {".html", ".xml", ".txt"}:
+            continue
+        if "onrender.com" in path.read_text(encoding="utf-8"):
+            offenders.append(str(path.relative_to(dist)))
+    assert offenders == []

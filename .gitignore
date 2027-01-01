@@ -10,5 +10,8 @@ data/
 *.sqlite*
 .pytest_cache/
 .DS_Store
+dist/
+.wrangler/
+node_modules/
 
 !.env.example
