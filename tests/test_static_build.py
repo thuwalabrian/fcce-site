@@ -49,8 +49,12 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     for page in (home, about, contact, (dist / "services.html").read_text(encoding="utf-8"), (dist / "projects.html").read_text(encoding="utf-8")):
         header_nav = page.split('class="nav-list"', 1)[1].split("</ul>", 1)[0]
         footer_nav = page.split('class="footer-links"', 1)[1].split("</ul>", 1)[0]
+        site_nav = page.split('id="site-nav"', 1)[1].split("</nav>", 1)[0]
         assert [label.strip() for label in re.findall(r">\s*([^<]+?)\s*</a>", header_nav)] == nav_order
         assert [label.strip() for label in re.findall(r">\s*([^<]+?)\s*</a>", footer_nav)] == nav_order
+        assert "Start a project" not in site_nav
+        assert 'nav-cta' in header_nav
+        assert "Contact us" in header_nav
     sitemap = (dist / "sitemap.xml").read_text(encoding="utf-8")
     robots = (dist / "robots.txt").read_text(encoding="utf-8")
     redirects = (dist / "_redirects").read_text(encoding="utf-8")

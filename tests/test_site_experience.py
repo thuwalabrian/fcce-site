@@ -31,10 +31,18 @@ def test_site_navigation_uses_the_requested_order(client):
     for path in ("/", "/about", "/services", "/projects", "/contact"):
         page = client.get(path)
         assert page.status_code == 200
+        header_nav = page.text.split('id="site-nav"', 1)[1].split("</nav>", 1)[0]
         assert _nav_labels(page.text, 'class="nav-list"') == NAV_ORDER
         assert _nav_labels(page.text, 'class="footer-links"') == NAV_ORDER
-        assert ">Contact<" not in page.text.split('class="nav-list"', 1)[1].split("</nav>", 1)[0]
-        assert "Start a project" in page.text
+        assert ">Contact<" not in header_nav
+        assert "Start a project" not in header_nav
+        assert 'class="nav-link btn btn-primary nav-cta' in header_nav
+        assert header_nav.count("Contact us") == 1
+    contact = client.get("/contact")
+    contact_nav = contact.text.split('id="site-nav"', 1)[1].split("</nav>", 1)[0]
+    assert 'class="nav-link btn btn-primary nav-cta is-active"' in contact_nav
+    assert 'aria-current="page"' in contact_nav
+    assert "Start a project" in client.get("/").text
 
 
 def test_homepage_has_editorial_hero_and_services(client):

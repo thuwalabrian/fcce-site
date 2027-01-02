@@ -22,13 +22,12 @@
       <ul class="nav-list">
         {% for item in nav %}
         <li>
-          <a href="{{ item.href }}" class="nav-link{% if page == item.key %} is-active{% endif %}"{% if page == item.key %} aria-current="page"{% endif %}>
+          <a href="{{ item.href }}" class="nav-link{% if item.key == 'contact' %} btn btn-primary nav-cta{% endif %}{% if page == item.key %} is-active{% endif %}"{% if page == item.key %} aria-current="page"{% endif %}>
             {{ item.label }}
           </a>
         </li>
         {% endfor %}
       </ul>
-      <a href="/contact#callback" class="btn btn-primary nav-cta">Start a project <span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
     </nav>
   </div>
 </header>
