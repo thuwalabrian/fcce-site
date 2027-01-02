@@ -31,7 +31,9 @@ def test_homepage_has_editorial_hero_and_services(client):
     assert "Planning &amp; assessment" in response.text
     assert "ESIA" in response.text
     assert "Start a project" in response.text
-    assert "Call +265 888 107 134" in response.text
+    assert "Call +265 992 770 811" in response.text
+    assert 'href="tel:+265992770811"' in response.text
+    assert "888 107 134" not in response.text
     assert "/static/css/styles.css?v=" in response.text
     assert "/static/js/main.js?v=" in response.text
     assert "Planning, ESIA, design and delivery." not in response.text
@@ -59,29 +61,29 @@ def test_registration_wording_avoids_named_regulators(client):
         assert "greener future" not in response.text
 
 
-def test_project_map_pins_named_places_and_lists_country_only_work(client):
+def test_projects_page_lists_work_without_a_location_map(client):
     response = client.get("/projects")
 
     assert response.status_code == 200
-    assert 'data-map-pin="sitolo"' in response.text
-    assert "Likoma and Chizumulu Islands" in response.text
-    assert "Recorded without a town" in response.text
+    assert "data-map-pin" not in response.text
+    assert "project-map" not in response.text
+    assert "Named places in the record" not in response.text
+    assert "Recorded without a town" not in response.text
     assert 'href="/projects/design-of-an-80-kw-solar-photovoltaic-microgrid-for-sitolo-village"' in response.text
-    assert response.text.count('data-map-pin="') == 6
+    assert response.text.count('class="project-card reveal') == 16
 
 
-def test_project_portfolio_renders_all_projects_with_filter_accessibility(client):
+def test_project_portfolio_renders_all_projects_without_filter_chrome(client):
     response = client.get("/projects")
 
     assert response.status_code == 200
     assert response.text.count('class="project-card reveal') == 16
     assert response.text.count("project-card-featured") == 3
-    assert 'data-filter="all" aria-pressed="true"' in response.text
-    assert 'data-project-count aria-live="polite">16 projects' in response.text
-    assert 'type="search" data-project-search' in response.text
-    assert 'data-project-category aria-controls="project-results"' in response.text
+    assert "data-filter=" not in response.text
+    assert "data-project-search" not in response.text
+    assert "data-project-category" not in response.text
+    assert "projects-hero-card" not in response.text
     assert 'data-category="Solar microgrid"' in response.text
-    assert 'data-no-projects hidden' in response.text
     assert 'href="/projects/design-of-an-80-kw-solar-photovoltaic-microgrid-for-sitolo-village"' in response.text
 
 
@@ -113,6 +115,36 @@ def test_featured_project_profiles_show_only_documented_scope(client, slug, scop
 
     assert response.status_code == 200
     assert scope_item in response.text
+
+
+def test_contact_page_shows_map_and_single_phone_number(client):
+    response = client.get("/contact")
+    homepage = client.get("/")
+
+    assert response.status_code == 200
+    assert "Our location" in response.text
+    assert "Our offices" not in response.text
+    assert 'src="https://www.google.com/maps?q=-13.865918,33.760748&amp;z=16&amp;output=embed"' in response.text
+    assert 'loading="lazy"' in response.text
+    assert 'title="Map of FC Consulting Engineers in Lilongwe, Malawi"' in response.text
+    assert 'referrerpolicy="no-referrer-when-downgrade"' in response.text
+    assert 'href="https://maps.app.goo.gl/GD1DAmowbcDApueGA"' in response.text
+    assert "Open in Google Maps" in response.text
+    assert "+265 992 770 811" in response.text
+    assert 'href="tel:+265992770811"' in response.text
+    assert 'href="https://wa.me/265992770811"' in response.text
+    assert "Lilongwe, Malawi" in response.text
+    for page in (response.text, homepage.text):
+        assert "888 107 134" not in page
+        assert "888107134" not in page
+        assert "Plot No. 43/793" not in page
+        assert "Area 43" not in page
+        assert "Crisis Nursery Road" not in page
+        assert "Mzuzu" not in page
+        assert "PostalAddress" in page
+        assert "31208" not in page
+    assert '"latitude": -13.865918' in response.text
+    assert '"longitude": 33.760748' in response.text
 
 
 def test_callback_form_keeps_the_request_simple_and_accessible(client):
