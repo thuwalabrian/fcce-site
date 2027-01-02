@@ -49,6 +49,13 @@ def test_homepage_has_editorial_hero_and_services(client):
     assert "888 107 134" not in response.text
     assert "/static/css/styles.css?v=" in response.text
     assert "/static/js/main.js?v=" in response.text
+    script = client.get("/static/js/main.js")
+    styles = client.get("/static/css/styles.css")
+    assert script.status_code == 200
+    assert "reducedMotion ? 8000 : 5000" in script.text
+    assert "5600" not in script.text
+    assert 'document.addEventListener("visibilitychange"' in script.text
+    assert "transition: opacity 0.9s" in styles.text
     assert "Planning, ESIA, design and delivery." not in response.text
     assert "Have a project in mind?" not in response.text
     assert "Established in Malawi" not in response.text

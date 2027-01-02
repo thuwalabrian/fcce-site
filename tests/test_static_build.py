@@ -62,6 +62,10 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     assert home.count("data-hero-slide") == 4
     assert "/static/css/styles.css?v=" in home
     assert "/static/js/main.js?v=" in home
+    script = (dist / "static" / "js" / "main.js").read_text(encoding="utf-8")
+    assert "reducedMotion ? 8000 : 5000" in script
+    assert "5600" not in script
+    assert 'document.addEventListener("visibilitychange"' in script
     assert f'rel="canonical" href="{SITE_URL}/"' in home
     assert f'rel="canonical" href="{SITE_URL}/about"' in about
     assert 'action="/contact"' in contact
