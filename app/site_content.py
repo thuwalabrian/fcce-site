@@ -6,7 +6,8 @@ SITE_NAME = "FC Consulting Engineers"
 SITE_SHORT = "FCCE"
 TAGLINE = "Sustainable energy creation"
 MOTTO = "Engineering a sustainable future for all"
-HEADER_TAGLINE = "Electrical power... energy... environment"
+HEADER_TAGLINE = "Electric Power. Energy. Environment."
+HEADER_TAGLINE_PARTS = ("Electric Power", "Energy", "Environment")
 REGISTRATION_LINE = "Registered with relevant regulatory bodies"
 EMAIL = "info@fcceconsultingmw.com"
 HERO_IMAGE = "/static/img/media/hero/energy-power.webp"
@@ -145,13 +146,6 @@ PROJECT_MEDIA = [
         "alt": "African field worker in a productive rural landscape",
         "category": "Implementation",
     },
-]
-
-SERVICE_GROUPS = [
-    {"title": "Planning & assessment", "body": "Planning studies, investigations, feasibility and ESIA for power, energy and environmental projects.", "anchor": "planning"},
-    {"title": "Design", "body": "Inception, concept, viability and detailed design for electrical power, energy and environment work.", "anchor": "design"},
-    {"title": "Delivery", "body": "Procurement, supervision, construction monitoring and close-out through handover.", "anchor": "delivery"},
-    {"title": "Management & assurance", "body": "Engineering management, principal agent duties, quality assurance and specialist support.", "anchor": "assurance"},
 ]
 
 SERVICE_MEDIA = [

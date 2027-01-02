@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.site_content import SERVICES
 
 
 @pytest.fixture
@@ -23,7 +24,16 @@ def test_homepage_has_editorial_hero_and_services(client):
 
     assert response.status_code == 200
     assert "Engineering a sustainable future for all" in response.text
-    assert "Electrical power... energy... environment" in response.text
+    assert "Electric Power. Energy. Environment." in response.text
+    assert "Electrical power... energy... environment" not in response.text
+    for path in ("/", "/about", "/services", "/projects", "/contact"):
+        page = client.get(path)
+        assert page.status_code == 200
+        assert "Electric Power. Energy. Environment." in page.text
+        assert 'class="header-tagline"' in page.text
+        assert "Electric Power" in page.text
+        assert ">Energy<" in page.text
+        assert "Environment" in page.text
     assert 'fetchpriority="high"' in response.text
     assert 'data-hero-rotator' in response.text
     assert response.text.count("data-hero-slide") == 4
@@ -175,8 +185,20 @@ def test_services_catalogue_uses_summaries_esia_and_detail_pages(client):
     sitemap = client.get("/sitemap.xml")
 
     assert listing.status_code == 200
-    assert listing.text.count('class="service-summary reveal"') == 16
+    assert len(SERVICES) == 16
+    assert listing.text.count('class="service-summary reveal') == 16
+    assert "esia-feature" not in listing.text
+    assert "data-service-filter" not in listing.text
+    assert "service-groups" not in listing.text
+    for service in SERVICES:
+        assert service["title"] in listing.text
+        assert service["body"] in listing.text
+        assert f'href="/services/{service["slug"]}"' in listing.text
+        detail = client.get(f"/services/{service['slug']}")
+        assert detail.status_code == 200
+        assert service["detail"] in detail.text
     assert "Environmental and Social Impact Assessment (ESIA)" in listing.text
+    assert "Featured service" in listing.text
     assert "Planning studies, investigations and assessments" in listing.text
     assert "prosecution" not in listing.text.lower()
     assert "Fatsani" not in listing.text

@@ -50,6 +50,8 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     not_found = (dist / "404.html").read_text(encoding="utf-8")
 
     assert 'data-hero-rotator' in home
+    assert "Electric Power. Energy. Environment." in home
+    assert "Electrical power... energy... environment" not in home
     assert home.count("data-hero-slide") == 4
     assert "/static/css/styles.css?v=" in home
     assert "/static/js/main.js?v=" in home
@@ -94,6 +96,27 @@ def test_built_html_does_not_reference_old_contact_details(tmp_path):
         if hits:
             offenders.append(f"{path.relative_to(dist)}: {', '.join(hits)}")
     assert offenders == []
+
+
+def test_built_services_pages_keep_every_service(tmp_path):
+    dist = tmp_path / "dist"
+    _build(dist)
+    listing = (dist / "services.html").read_text(encoding="utf-8")
+    detail_pages = sorted((dist / "services").glob("*.html"))
+
+    assert len(SERVICES) == 16
+    assert listing.count('class="service-summary reveal') == 16
+    assert "esia-feature" not in listing
+    assert "data-service-filter" not in listing
+    assert "service-groups" not in listing
+    assert len(detail_pages) == 16
+    for service in SERVICES:
+        assert service["title"] in listing
+        assert service["body"] in listing
+        assert f'href="/services/{service["slug"]}"' in listing
+        detail = (dist / "services" / f"{service['slug']}.html").read_text(encoding="utf-8")
+        assert service["title"] in detail
+        assert service["detail"] in detail
 
 
 def test_built_projects_pages_have_no_location_map(tmp_path):
