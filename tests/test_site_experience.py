@@ -24,7 +24,16 @@ def test_homepage_has_editorial_hero_and_services(client):
 
     assert response.status_code == 200
     assert "Engineering a sustainable future for all" in response.text
-    assert "Electrical power... energy... environment" in response.text
+    assert "Electric Power. Energy. Environment." in response.text
+    assert "Electrical power... energy... environment" not in response.text
+    for path in ("/", "/about", "/services", "/projects", "/contact"):
+        page = client.get(path)
+        assert page.status_code == 200
+        assert "Electric Power. Energy. Environment." in page.text
+        assert 'class="header-tagline"' in page.text
+        assert "Electric Power" in page.text
+        assert ">Energy<" in page.text
+        assert "Environment" in page.text
     assert 'fetchpriority="high"' in response.text
     assert 'data-hero-rotator' in response.text
     assert response.text.count("data-hero-slide") == 4

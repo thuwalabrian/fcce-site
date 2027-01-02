@@ -5,7 +5,11 @@
       <img class="brand-logo" src="/static/img/FCCE%20Logo.png" alt="" width="148" height="58">
     </a>
 
-    <p class="header-tagline">{{ site.HEADER_TAGLINE }}</p>
+    <p class="header-tagline" aria-label="{{ site.HEADER_TAGLINE }}">
+      {%- for part in site.HEADER_TAGLINE_PARTS -%}
+      <span class="header-tagline-word header-tagline-{{ loop.index }}">{{ part }}</span><span class="header-tagline-sep" aria-hidden="true">.</span>{% if not loop.last %} {% endif %}
+      {%- endfor -%}
+    </p>
 
     <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
       <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>

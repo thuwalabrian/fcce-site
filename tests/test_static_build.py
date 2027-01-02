@@ -50,6 +50,8 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     not_found = (dist / "404.html").read_text(encoding="utf-8")
 
     assert 'data-hero-rotator' in home
+    assert "Electric Power. Energy. Environment." in home
+    assert "Electrical power... energy... environment" not in home
     assert home.count("data-hero-slide") == 4
     assert "/static/css/styles.css?v=" in home
     assert "/static/js/main.js?v=" in home
