@@ -4,6 +4,8 @@
 
 {% block content %}
 <section class="page-hero page-hero-tall">
+  {% set page_hero_image = site.PAGE_HERO_IMAGES.not_found %}
+  {% include "partials/page_hero_bg.html" %}
   <div class="container">
     <p class="eyebrow reveal">Error 404</p>
     <h1 class="page-title reveal">We couldn’t find <span class="accent">that page.</span></h1>

@@ -36,7 +36,7 @@
   {% if structured_data %}<script type="application/ld+json">{{ structured_data | safe }}</script>{% endif %}
   {% block head %}{% endblock %}
 </head>
-<body class="page-{{ page }}">
+<body class="page-{{ page }}" data-contact-email="{{ email }}">
   <a class="skip-link" href="#main-content">Skip to content</a>
   {% include "partials/header.html" %}
   <main id="main-content" tabindex="-1">{% block content %}{% endblock %}</main>

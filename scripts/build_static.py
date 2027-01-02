@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-DEFAULT_SITE_URL = "https://fcce-site.pages.dev"
+from app.settings import DEFAULT_CONTACT_EMAIL, DEFAULT_SITE_URL
 STATIC_SRC = ROOT / "app" / "static"
 
 
@@ -70,9 +70,12 @@ def _assert_no_onrender(dist: Path) -> None:
         raise SystemExit("Built files still reference onrender.com: " + ", ".join(offenders))
 
 
-def build(dist: Path, site_url: str) -> None:
+def build(dist: Path, site_url: str, contact_email: str | None = None) -> None:
     site_url = site_url.strip().rstrip("/")
+    os.environ["SITE_URL"] = site_url
     os.environ["FCCE_SITE_URL"] = site_url
+    if contact_email:
+        os.environ["CONTACT_EMAIL"] = contact_email.strip()
     os.environ.pop("DATABASE_URL", None)
     os.environ.pop("POSTGRES_URL", None)
 
@@ -128,11 +131,16 @@ def main() -> None:
     parser.add_argument("--dist", default=str(ROOT / "dist"), help="Output directory")
     parser.add_argument(
         "--site-url",
-        default=os.environ.get("FCCE_SITE_URL", DEFAULT_SITE_URL),
+        default=os.environ.get("SITE_URL") or os.environ.get("FCCE_SITE_URL") or DEFAULT_SITE_URL,
         help="Canonical site URL written into HTML, sitemap and robots.txt",
     )
+    parser.add_argument(
+        "--contact-email",
+        default=os.environ.get("CONTACT_EMAIL") or DEFAULT_CONTACT_EMAIL,
+        help="Public contact email written into mailto links, page copy and JSON-LD",
+    )
     args = parser.parse_args()
-    build(Path(args.dist), args.site_url)
+    build(Path(args.dist), args.site_url, args.contact_email)
 
 
 if __name__ == "__main__":

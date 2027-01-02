@@ -4,6 +4,8 @@
 
 {% block content %}
 <section class="page-hero project-profile-hero">
+  {% set page_hero_image = site.PAGE_HERO_IMAGES.projects %}
+  {% include "partials/page_hero_bg.html" %}
   <div class="container">
     <p class="eyebrow reveal"><a href="/projects" class="breadcrumb-link">Projects</a> / {{ project.category }}</p>
     <h1 class="page-title reveal">{{ project.title }}</h1>

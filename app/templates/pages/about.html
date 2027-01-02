@@ -4,6 +4,8 @@
 
 {% block content %}
 <section class="page-hero">
+  {% set page_hero_image = site.PAGE_HERO_IMAGES.about %}
+  {% include "partials/page_hero_bg.html" %}
   <div class="container">
     <p class="eyebrow reveal">About the firm</p>
     <h1 class="page-title reveal">A registered consulting firm with <span class="accent">a proven track record.</span></h1>

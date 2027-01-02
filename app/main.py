@@ -12,6 +12,7 @@ from fastapi.templating import Jinja2Templates
 from fastapi.middleware.gzip import GZipMiddleware
 
 from app import contact_store
+from app import settings
 from app import site_content as content
 from app.routes import contact as contact_routes
 
@@ -44,7 +45,7 @@ def initialize_database():
 
 
 def get_site_url(request: Request) -> str:
-    configured = os.environ.get("FCCE_SITE_URL", "").strip().rstrip("/")
+    configured = settings.site_url()
     return configured or str(request.base_url).rstrip("/")
 
 
@@ -59,7 +60,7 @@ def organization_schema(site_url: str) -> dict:
         "logo": site_url + "/static/img/FCCE%20Logo-hd.png",
         "image": site_url + content.HERO_IMAGE,
         "description": "Independent engineering and environmental consulting for sustainable energy, electrical power, renewable energy and environmental projects.",
-        "email": content.EMAIL,
+        "email": settings.contact_email(),
         "telephone": content.PHONE,
         "address": {
             "@type": "PostalAddress",
@@ -79,7 +80,7 @@ def organization_schema(site_url: str) -> dict:
             "@type": "ContactPoint",
             "telephone": content.PHONE,
             "contactType": "sales",
-            "email": content.EMAIL,
+            "email": settings.contact_email(),
             "availableLanguage": ["English"],
         }],
     }
@@ -116,7 +117,7 @@ def render(request: Request, template: str, status_code: int = 200, **context) -
         "location_label": content.LOCATION_LABEL,
         "maps_url": content.MAPS_URL,
         "map_embed_url": content.MAP_EMBED_URL,
-        "email": content.EMAIL,
+        "email": settings.contact_email(),
         "hero_image": content.HERO_IMAGE,
         "asset_version": ASSET_VERSION,
         "canonical_url": canonical_url,

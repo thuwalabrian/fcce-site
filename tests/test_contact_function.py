@@ -16,3 +16,8 @@ def test_contact_function_validation_storage_and_redirects():
         check=True,
         cwd=ROOT,
     )
+    subprocess.run(
+        ["node", str(ROOT / "tests" / "canonical_middleware.test.mjs")],
+        check=True,
+        cwd=ROOT,
+    )

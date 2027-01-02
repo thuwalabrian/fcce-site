@@ -4,6 +4,8 @@
 
 {% block content %}
 <section class="page-hero page-hero-compact">
+  {% set page_hero_image = site.PAGE_HERO_IMAGES.projects %}
+  {% include "partials/page_hero_bg.html" %}
   <div class="container">
     <p class="eyebrow reveal">Previous projects</p>
     <h1 class="page-title reveal">A track record across <span class="accent">Malawi and Southern Africa.</span></h1>
