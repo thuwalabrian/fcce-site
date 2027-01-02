@@ -52,6 +52,13 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     assert 'data-hero-rotator' in home
     assert "Electric Power. Energy. Environment." in home
     assert "Electrical power... energy... environment" not in home
+    assert "Across Africa" not in home
+    assert "across Africa" not in home
+    assert "Wherever our clients work" in home
+    assert '"areaServed"' not in home
+    assert "founded by Eng. Mr. Fredrick Munthali and Eng. Dr. Collen Zalengera" in about
+    assert "Founded by principal engineers." in about
+    assert "led by" not in about.lower()
     assert home.count("data-hero-slide") == 4
     assert "/static/css/styles.css?v=" in home
     assert "/static/js/main.js?v=" in home
@@ -144,6 +151,12 @@ def test_built_projects_pages_have_no_location_map(tmp_path):
     assert "data-filter=" not in projects
     assert "projects-hero-card" not in projects
     assert "Previous projects" in projects
+    assert "project-image" not in projects
+    assert "project-profile-image" not in projects
+    for path in sorted((dist / "projects").glob("*.html")):
+        detail = path.read_text(encoding="utf-8")
+        assert "project-profile-image" not in detail
+        assert "Illustrative image;" not in detail
 
 
 def test_built_html_does_not_reference_onrender(tmp_path):

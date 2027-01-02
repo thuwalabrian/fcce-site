@@ -72,7 +72,6 @@ def organization_schema(site_url: str) -> dict:
             "longitude": content.MAP_LNG,
         },
         "hasMap": content.MAPS_URL,
-        "areaServed": ["Malawi", "Southern Africa", "Africa"],
         "slogan": content.MOTTO,
         "knowsAbout": ["Sustainable energy", "Electrical power", "Renewable energy", "Environmental assessment", "Project management"],
         "contactPoint": [{
@@ -190,7 +189,6 @@ async def service_detail(request: Request, slug: str):
                 "description": service["body"],
                 "provider": {"@id": site_url + "/#organization"},
                 "url": site_url + "/services/" + slug,
-                "areaServed": ["Malawi", "Southern Africa", "Africa"],
             },
             breadcrumb_schema(site_url, service["title"], "/services/" + slug),
         ],

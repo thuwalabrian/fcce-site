@@ -65,87 +65,26 @@ HERO_SLIDES = [
     },
 ]
 
+# Optional project photos: set "image" and "alt" on an entry to show that
+# project's picture on the listing and detail page. Leave both unset until
+# real project photographs are available.
 PROJECT_MEDIA = [
-    {
-        "image": "/static/img/media/african-water-project.jpg",
-        "alt": "African worker carrying a large pipe in a rural water project",
-        "category": "Water systems",
-    },
-    {
-        "image": "/static/img/media/african-solar-community.jpg",
-        "alt": "African woman working beside a traditional rural home",
-        "category": "Community infrastructure",
-    },
-    {
-        "image": "/static/img/media/african-industrial-worker.jpg",
-        "alt": "African industrial worker in a technical setting",
-        "category": "Waste-to-energy",
-    },
-    {
-        "image": "/static/img/media/african-solar-technician.jpg",
-        "alt": "African technician installing solar panels on a rooftop",
-        "category": "Solar water systems",
-    },
-    {
-        "image": "/static/img/media/african-engineering-team.jpg",
-        "alt": "African engineering team reviewing a project blueprint",
-        "category": "Power policy",
-    },
-    {
-        "image": "/static/img/media/african-technology-team.jpg",
-        "alt": "African technology team collaborating in an office",
-        "category": "Energy policy",
-    },
-    {
-        "image": "/static/img/media/black-man-solar.jpg",
-        "alt": "Black technician working with a solar panel",
-        "category": "Utility-scale solar",
-    },
-    {
-        "image": "/static/img/media/black-solar-engineer.jpg",
-        "alt": "Black engineer working on solar energy equipment",
-        "category": "Solar microgrid",
-    },
-    {
-        "image": "/static/img/media/african-solar-worker.jpg",
-        "alt": "African solar worker supporting renewable energy delivery",
-        "category": "Programme review",
-    },
-    {
-        "image": "/static/img/media/african-woman-technology.jpg",
-        "alt": "African woman using technology outdoors",
-        "category": "Energy evaluation",
-    },
-    {
-        "image": "/static/img/media/african-electrician.jpg",
-        "alt": "African female technician working on an electrical control panel",
-        "category": "PV design review",
-    },
-    {
-        "image": "/static/img/media/african-construction-team.jpg",
-        "alt": "African construction workers building infrastructure",
-        "category": "Solar backup",
-    },
-    {
-        "image": "/static/img/media/black-renewable-team.jpg",
-        "alt": "Two people silhouetted against wind turbines",
-        "category": "Solar-wind hybrid",
-    },
-    {
-        "image": "/static/img/media/black-technician-work.jpg",
-        "alt": "Black technician working in a technical environment",
-        "category": "Power generation",
-    },
-    {
-        "image": "/static/img/media/black-woman-engineer.jpg",
-        "alt": "Black woman engineer in a professional technical setting",
-        "category": "Electrical design",
-    },
-    {
-        "image": "/static/img/media/african-field-worker.jpg",
-        "alt": "African field worker in a productive rural landscape",
-        "category": "Implementation",
-    },
+    {"category": "Water systems"},
+    {"category": "Community infrastructure"},
+    {"category": "Waste-to-energy"},
+    {"category": "Solar water systems"},
+    {"category": "Power policy"},
+    {"category": "Energy policy"},
+    {"category": "Utility-scale solar"},
+    {"category": "Solar microgrid"},
+    {"category": "Programme review"},
+    {"category": "Energy evaluation"},
+    {"category": "PV design review"},
+    {"category": "Solar backup"},
+    {"category": "Solar-wind hybrid"},
+    {"category": "Power generation"},
+    {"category": "Electrical design"},
+    {"category": "Implementation"},
 ]
 
 SERVICE_MEDIA = [
@@ -678,7 +617,7 @@ CLIENTS = [
     {"title": "Private sector", "body": "Commercial and industrial organisations investing in reliable, lower-cost energy."},
     {"title": "NGOs", "body": "Non-governmental organisations running energy access and climate programmes."},
     {"title": "Individuals", "body": "Private clients seeking independent technical guidance."},
-    {"title": "Country governments", "body": "National programmes and projects implemented across Malawi and the region."},
+    {"title": "Country governments", "body": "National programmes and projects wherever our clients work."},
     {"title": "Financial institutions", "body": "Banks and lenders requiring technical due diligence and verification."},
     {"title": "Insurance companies", "body": "Insurers seeking independent technical assessment and specialist support."},
     {"title": "Development financiers", "body": "Development banks and financing partners investing in sustainable projects."},
@@ -711,12 +650,22 @@ def _project_slug(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
 
 
+def _project_record(project: dict, media: dict) -> dict:
+    return {
+        **project,
+        **media,
+        "slug": _project_slug(project["title"]),
+        "image": media.get("image"),
+        "alt": media.get("alt", ""),
+    }
+
+
 FEATURED_PROJECTS = [
-    {**PROJECTS[index], **PROJECT_MEDIA[index], "slug": _project_slug(PROJECTS[index]["title"])}
+    _project_record(PROJECTS[index], PROJECT_MEDIA[index])
     for index in FEATURED_PROJECT_INDICES
 ]
 PROJECT_CATALOGUE = FEATURED_PROJECTS + [
-    {**project, **PROJECT_MEDIA[index], "slug": _project_slug(project["title"])}
+    _project_record(project, PROJECT_MEDIA[index])
     for index, project in enumerate(PROJECTS)
     if index not in FEATURED_PROJECT_INDICES
 ]
