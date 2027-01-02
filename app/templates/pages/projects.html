@@ -21,14 +21,17 @@
     <div class="project-card-grid" id="project-results" data-project-grid>
       {% for project in site.PROJECT_CATALOGUE %}
       <article class="project-card reveal{% if project in site.FEATURED_PROJECTS %} project-card-featured{% endif %}" data-year="{{ project.year }}" data-category="{{ project.category }}">
+        {% if project.image %}
         <div class="project-image">
           <img src="{{ project.image }}" alt="{{ project.alt }}" loading="lazy" decoding="async">
           <span>{{ project.category }}</span>
         </div>
+        {% endif %}
         <div class="project-card-top">
           <span class="project-year">{{ project.year }}</span>
           <span class="project-location">{{ project.location }}</span>
         </div>
+        {% if not project.image %}<span class="project-category">{{ project.category }}</span>{% endif %}
         <h3><a href="/projects/{{ project.slug }}">{{ project.title }}</a></h3>
         <p>{{ project.summary }}</p>
         <span class="project-client">Client · {{ project.client }}</span>

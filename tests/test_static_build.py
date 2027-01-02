@@ -151,6 +151,12 @@ def test_built_projects_pages_have_no_location_map(tmp_path):
     assert "data-filter=" not in projects
     assert "projects-hero-card" not in projects
     assert "Previous projects" in projects
+    assert "project-image" not in projects
+    assert "project-profile-image" not in projects
+    for path in sorted((dist / "projects").glob("*.html")):
+        detail = path.read_text(encoding="utf-8")
+        assert "project-profile-image" not in detail
+        assert "Illustrative image;" not in detail
 
 
 def test_built_html_does_not_reference_onrender(tmp_path):

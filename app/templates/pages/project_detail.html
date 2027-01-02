@@ -7,10 +7,11 @@
   <div class="container">
     <p class="eyebrow reveal"><a href="/projects" class="breadcrumb-link">Projects</a> / {{ project.category }}</p>
     <h1 class="page-title reveal">{{ project.title }}</h1>
+    {% if project.image %}
     <figure class="project-profile-figure reveal">
-      <img class="project-profile-image" src="{{ project.image }}" alt="Illustrative image: {{ project.alt }}" fetchpriority="high" decoding="async">
-      <figcaption>Illustrative image; project details are based on the recorded assignment.</figcaption>
+      <img class="project-profile-image" src="{{ project.image }}" alt="{{ project.alt }}" fetchpriority="high" decoding="async">
     </figure>
+    {% endif %}
   </div>
 </section>
 

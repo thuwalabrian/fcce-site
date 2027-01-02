@@ -115,6 +115,9 @@ def test_projects_page_lists_work_without_a_location_map(client):
     assert "Recorded without a town" not in response.text
     assert 'href="/projects/design-of-an-80-kw-solar-photovoltaic-microgrid-for-sitolo-village"' in response.text
     assert response.text.count('class="project-card reveal') == 16
+    assert "project-image" not in response.text
+    catalogue = response.text.split('id="project-results"', 1)[1].split("</section>", 1)[0]
+    assert "<img" not in catalogue
 
 
 def test_project_portfolio_renders_all_projects_without_filter_chrome(client):
@@ -142,7 +145,9 @@ def test_project_profile_uses_catalogue_facts_and_is_in_sitemap(client):
     assert "Sitolo Village, Malawi" in response.text
     assert "Documented scope" in response.text
     assert "Environmental scoping study" in response.text
-    assert "Illustrative image;" in response.text
+    assert "Illustrative image;" not in response.text
+    assert "project-profile-image" not in response.text
+    assert "project-image" not in response.text
     assert f"<loc>http://testserver/projects/{slug}</loc>" in sitemap.text
     assert client.get("/projects/not-a-real-project").status_code == 404
 
