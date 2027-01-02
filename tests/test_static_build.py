@@ -70,7 +70,8 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     assert "/static/css/styles.css?v=" in home
     assert "/static/js/main.js?v=" in home
     script = (dist / "static" / "js" / "main.js").read_text(encoding="utf-8")
-    assert "reducedMotion ? 8000 : 5000" in script
+    assert "reducedMotion ? 8000 : 3000" in script
+    assert "5000" not in script
     assert "5600" not in script
     assert 'document.addEventListener("visibilitychange"' in script
     assert f'rel="canonical" href="{SITE_URL}/"' in home

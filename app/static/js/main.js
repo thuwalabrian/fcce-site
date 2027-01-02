@@ -301,7 +301,7 @@
     const start = () => {
       stop();
       if (paused || document.hidden || slides.length < 2) return;
-      timer = window.setInterval(() => showSlide(index + 1), reducedMotion ? 8000 : 5000);
+      timer = window.setInterval(() => showSlide(index + 1), reducedMotion ? 8000 : 3000);
     };
 
     const pause = () => {

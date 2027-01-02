@@ -70,7 +70,8 @@ def test_homepage_has_editorial_hero_and_services(client):
     script = client.get("/static/js/main.js")
     styles = client.get("/static/css/styles.css")
     assert script.status_code == 200
-    assert "reducedMotion ? 8000 : 5000" in script.text
+    assert "reducedMotion ? 8000 : 3000" in script.text
+    assert "5000" not in script.text
     assert "5600" not in script.text
     assert 'document.addEventListener("visibilitychange"' in script.text
     assert "transition: opacity 0.9s" in styles.text
