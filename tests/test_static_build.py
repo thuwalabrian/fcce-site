@@ -96,6 +96,30 @@ def test_built_html_does_not_reference_old_contact_details(tmp_path):
     assert offenders == []
 
 
+def test_built_projects_pages_have_no_location_map(tmp_path):
+    dist = tmp_path / "dist"
+    _build(dist)
+    remnants = (
+        "project-map",
+        "data-map-pin",
+        "data-map-sheet",
+        "data-map-jump",
+        "map-board",
+        "africa-overview",
+        "Named places in the record",
+        "Recorded without a town",
+    )
+    offenders = []
+    for path in [dist / "projects.html", *sorted((dist / "projects").glob("*.html"))]:
+        text = path.read_text(encoding="utf-8")
+        hits = [item for item in remnants if item in text]
+        if hits:
+            offenders.append(f"{path.relative_to(dist)}: {', '.join(hits)}")
+    assert offenders == []
+    projects = (dist / "projects.html").read_text(encoding="utf-8")
+    assert projects.count('class="project-card reveal') == 16
+
+
 def test_built_html_does_not_reference_onrender(tmp_path):
     dist = tmp_path / "dist"
     _build(dist)

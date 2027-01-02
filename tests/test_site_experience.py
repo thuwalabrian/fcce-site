@@ -61,15 +61,16 @@ def test_registration_wording_avoids_named_regulators(client):
         assert "greener future" not in response.text
 
 
-def test_project_map_pins_named_places_and_lists_country_only_work(client):
+def test_projects_page_lists_work_without_a_location_map(client):
     response = client.get("/projects")
 
     assert response.status_code == 200
-    assert 'data-map-pin="sitolo"' in response.text
-    assert "Likoma and Chizumulu Islands" in response.text
-    assert "Recorded without a town" in response.text
+    assert "data-map-pin" not in response.text
+    assert "project-map" not in response.text
+    assert "Named places in the record" not in response.text
+    assert "Recorded without a town" not in response.text
     assert 'href="/projects/design-of-an-80-kw-solar-photovoltaic-microgrid-for-sitolo-village"' in response.text
-    assert response.text.count('data-map-pin="') == 6
+    assert response.text.count('class="project-card reveal') == 16
 
 
 def test_project_portfolio_renders_all_projects_with_filter_accessibility(client):
