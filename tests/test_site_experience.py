@@ -234,6 +234,9 @@ def test_contact_page_shows_map_and_single_phone_number(client):
     assert '"addressLocality": "Lilongwe"' in response.text
     homepage_footer = homepage.text
     assert "Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi" in homepage_footer
+    assert "https://fcceconsultingmw.com" not in response.text
+    assert "https://fcceconsultingmw.com" not in homepage.text
+    assert "Webmail" not in homepage.text
     for page in (response.text, homepage.text):
         assert "888 107 134" not in page
         assert "888107134" not in page

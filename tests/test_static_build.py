@@ -86,6 +86,8 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     assert "Open in Google Maps" in contact
     assert "+265 992 770 811" in contact
     assert "Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi" in contact
+    assert "https://fcceconsultingmw.com" not in contact
+    assert "https://fcceconsultingmw.com" not in home
     assert "Based at Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi. Call, email, WhatsApp us" not in contact
     assert "contact-hero-facts" not in contact
     assert "contact-hero-facts" not in (dist / "static" / "css" / "styles.css").read_text(encoding="utf-8")
@@ -191,6 +193,32 @@ def test_built_projects_pages_have_no_location_map(tmp_path):
         detail = path.read_text(encoding="utf-8")
         assert "project-profile-image" not in detail
         assert "Illustrative image;" not in detail
+
+
+def test_custom_domain_build_uses_configured_identity(tmp_path, monkeypatch):
+    dist = tmp_path / "dist-custom"
+    monkeypatch.setenv("SITE_URL", "https://fcceconsulting.mw")
+    monkeypatch.setenv("CONTACT_EMAIL", "info@fcceconsulting.mw")
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build_static.py"), "--dist", str(dist)],
+        check=True,
+        cwd=ROOT,
+    )
+    home = (dist / "index.html").read_text(encoding="utf-8")
+    sitemap = (dist / "sitemap.xml").read_text(encoding="utf-8")
+    robots = (dist / "robots.txt").read_text(encoding="utf-8")
+    assert 'rel="canonical" href="https://fcceconsulting.mw/"' in home
+    assert "https://fcceconsulting.mw/sitemap.xml" in robots
+    assert "<loc>https://fcceconsulting.mw/</loc>" in sitemap
+    assert "mailto:info@fcceconsulting.mw" in home
+    offenders = []
+    for path in dist.rglob("*"):
+        if path.suffix.lower() not in {".html", ".xml", ".txt", ".js"}:
+            continue
+        text = path.read_text(encoding="utf-8")
+        if "fcce-site.pages.dev" in text or "https://fcceconsultingmw.com" in text:
+            offenders.append(str(path.relative_to(dist)))
+    assert offenders == []
 
 
 def test_built_html_does_not_reference_onrender(tmp_path):

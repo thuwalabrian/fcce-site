@@ -146,4 +146,66 @@ const db = createDb();
   assert.match(html, /<option value="design-development" selected>/);
 }
 
+{
+  const originalFetch = globalThis.fetch;
+  let called = 0;
+  globalThis.fetch = async () => {
+    called += 1;
+    return new Response("{}", { status: 200 });
+  };
+  const response = await post(createDb(), valid);
+  globalThis.fetch = originalFetch;
+  assert.equal(response.status, 303);
+  assert.equal(called, 0);
+}
+
+{
+  const originalFetch = globalThis.fetch;
+  let payload;
+  globalThis.fetch = async (url, options) => {
+    payload = { url, options, body: JSON.parse(options.body) };
+    return new Response("{}", { status: 200 });
+  };
+  const notifyDb = createDb();
+  const response = await post(
+    notifyDb,
+    { ...valid, name: "Ada <script>", message: "Need <b>design</b> help" },
+    {},
+    {
+      RESEND_API_KEY: "re_test",
+      CONTACT_FROM: "FCCE Website <website@fcceconsulting.mw>",
+      CONTACT_NOTIFY_TO: "info@fcceconsulting.mw",
+    },
+  );
+  globalThis.fetch = originalFetch;
+  assert.equal(response.status, 303);
+  assert.equal(notifyDb.submissions.length, 1);
+  assert.equal(payload.url, "https://api.resend.com/emails");
+  assert.equal(payload.body.reply_to, "test@example.com");
+  assert.match(payload.body.html, /Ada &lt;script&gt;/);
+  assert.match(payload.body.html, /Need &lt;b&gt;design&lt;\/b&gt; help/);
+  assert.doesNotMatch(payload.body.html, /<script>/);
+  assert.match(payload.body.text, /Time: /);
+}
+
+{
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("nope", { status: 500 });
+  const failDb = createDb();
+  const response = await post(
+    failDb,
+    valid,
+    {},
+    {
+      RESEND_API_KEY: "re_test",
+      CONTACT_FROM: "FCCE Website <website@fcceconsulting.mw>",
+      CONTACT_NOTIFY_TO: "info@fcceconsulting.mw",
+    },
+  );
+  globalThis.fetch = originalFetch;
+  assert.equal(response.status, 303);
+  assert.equal(response.headers.get("Location"), "/contact?sent=1#callback");
+  assert.equal(failDb.submissions.length, 1);
+}
+
 console.log("contact function tests passed");

@@ -1,8 +1,13 @@
-"""Send callback notifications through an environment-configured SMTP relay."""
+"""Send callback notifications through Resend, or the SMTP relay fallback."""
 from __future__ import annotations
+import html
+import json
 import os
 import smtplib
 import ssl
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
 from email.message import EmailMessage
 
 class EmailNotificationError(RuntimeError):
@@ -11,9 +16,76 @@ class EmailNotificationError(RuntimeError):
 class EmailConfigurationError(EmailNotificationError):
     """SMTP notification settings are missing or inconsistent."""
 
+def _resend_configured() -> bool:
+    return bool(
+        os.environ.get("RESEND_API_KEY", "").strip()
+        and os.environ.get("CONTACT_NOTIFY_TO", "").strip()
+        and (os.environ.get("CONTACT_FROM", "").strip() or os.environ.get("CONTACT_NOTIFY_FROM", "").strip())
+    )
+
+
+def notification_configured() -> bool:
+    if _resend_configured():
+        return True
+    return bool(
+        os.environ.get("SMTP_HOST", "").strip()
+        and os.environ.get("SMTP_FROM", "").strip()
+        and os.environ.get("CONTACT_NOTIFY_TO", "").strip()
+    )
+
+
+def _send_resend_notification(*, submission_id: int, name: str, organisation: str, email: str,
+                              phone: str, service: str, message: str) -> None:
+    api_key = os.environ["RESEND_API_KEY"].strip()
+    recipient = os.environ["CONTACT_NOTIFY_TO"].strip()
+    sender = (os.environ.get("CONTACT_FROM") or os.environ.get("CONTACT_NOTIFY_FROM") or "").strip()
+    submitted_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    rows = [
+        ("Submission ID", str(submission_id)),
+        ("Name", name),
+        ("Email", email),
+        ("Phone", phone or "Not provided"),
+        ("Organisation", organisation or "Not provided"),
+        ("Service", service or "Not specified"),
+        ("Time", submitted_at),
+        ("Message", message),
+    ]
+    text = "\n".join(f"{label}: {value}" for label, value in rows)
+    html_rows = "".join(
+        f"<tr><th align=\"left\">{html.escape(label)}</th><td>{html.escape(value).replace(chr(10), '<br>')}</td></tr>"
+        for label, value in rows
+    )
+    payload = json.dumps({
+        "from": sender,
+        "to": [recipient],
+        "reply_to": email,
+        "subject": f"New FCCE callback request #{submission_id}",
+        "text": text,
+        "html": f"<table>{html_rows}</table>",
+    }).encode("utf-8")
+    request = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=payload,
+        method="POST",
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            if response.status >= 300:
+                raise EmailNotificationError("Resend rejected the callback notification")
+    except (OSError, urllib.error.URLError, TimeoutError) as exc:
+        raise EmailNotificationError("Resend could not deliver the callback notification") from exc
+
+
 def send_submission_notification(*, submission_id: int, name: str, organisation: str, email: str,
                                  phone: str, address: str, city: str, country: str,
                                  service: str, message: str) -> None:
+    if _resend_configured():
+        _send_resend_notification(
+            submission_id=submission_id, name=name, organisation=organisation, email=email,
+            phone=phone, service=service, message=message,
+        )
+        return
     host = os.environ.get("SMTP_HOST", "").strip()
     recipient = os.environ.get("CONTACT_NOTIFY_TO", "").strip()
     sender = os.environ.get("SMTP_FROM", "").strip()

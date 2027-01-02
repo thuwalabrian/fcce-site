@@ -2,6 +2,8 @@
 
 import re
 
+from app.settings import DEFAULT_CONTACT_EMAIL
+
 SITE_NAME = "FC Consulting Engineers"
 SITE_SHORT = "FCCE"
 TAGLINE = "Sustainable energy creation"
@@ -9,7 +11,7 @@ MOTTO = "Engineering a sustainable future for all"
 HEADER_TAGLINE = "Electric Power. Energy. Environment."
 HEADER_TAGLINE_PARTS = ("Electric Power", "Energy", "Environment")
 REGISTRATION_LINE = "Registered with relevant regulatory bodies"
-EMAIL = "info@fcceconsultingmw.com"
+EMAIL = DEFAULT_CONTACT_EMAIL
 HERO_IMAGE = "/static/img/media/hero/energy-power.webp"
 
 # Hero rotator images are compressed WebP derivatives of photographs already

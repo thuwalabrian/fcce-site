@@ -238,7 +238,8 @@
         form.reset();
         if (steps.length) showStep(0, false);
       } catch (error) {
-        setStatus("We couldn’t send your request. Please try again or email info@fcceconsultingmw.com.", true);
+        const contactEmail = document.body.getAttribute("data-contact-email") || "";
+        setStatus("We couldn’t send your request. Please try again" + (contactEmail ? " or email " + contactEmail : "") + ".", true);
       } finally {
         if (submitButton) {
           submitButton.disabled = false;

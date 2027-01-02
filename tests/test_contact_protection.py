@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 
@@ -118,3 +119,35 @@ def test_smtp_notification_uses_tls_and_addresses_submission(monkeypatch):
     assert sent[0]["To"] == "team@example.com"
     assert sent[0]["Reply-To"] == "client@example.com"
     assert "Solar design" in sent[0].get_content()
+
+
+def test_resend_notification_escapes_html_and_sets_reply_to(monkeypatch):
+    monkeypatch.setenv("RESEND_API_KEY", "re_test")
+    monkeypatch.setenv("CONTACT_FROM", "FCCE Website <website@fcceconsulting.mw>")
+    monkeypatch.setenv("CONTACT_NOTIFY_TO", "info@fcceconsulting.mw")
+    captured = {}
+
+    class FakeResponse:
+        status = 200
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+
+    def fake_urlopen(request, timeout):
+        captured["url"] = request.full_url
+        captured["body"] = request.data.decode("utf-8")
+        captured["timeout"] = timeout
+        return FakeResponse()
+
+    monkeypatch.setattr(email_notifier.urllib.request, "urlopen", fake_urlopen)
+    email_notifier.send_submission_notification(
+        submission_id=4, name="Ada <script>", organisation="FCCE", email="ada@example.com",
+        phone="123", address="", city="", country="", service="design", message="Need <b>help</b>",
+    )
+    assert captured["url"] == "https://api.resend.com/emails"
+    assert '"reply_to": "ada@example.com"' in captured["body"]
+    payload = json.loads(captured["body"])
+    assert "Ada &lt;script&gt;" in payload["html"]
+    assert "Need &lt;b&gt;help&lt;/b&gt;" in payload["html"]
+    assert "<script>" not in payload["html"]

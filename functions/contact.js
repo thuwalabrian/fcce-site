@@ -79,8 +79,7 @@ async function isRateLimited(db, ipHash) {
   return false;
 }
 
-async function saveSubmission(db, fields) {
-  const createdAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+async function saveSubmission(db, fields, createdAt) {
   const result = await db
     .prepare(
       `INSERT INTO contact_submissions
@@ -103,26 +102,50 @@ async function saveSubmission(db, fields) {
   return Number(result.meta && result.meta.last_row_id ? result.meta.last_row_id : 0);
 }
 
-async function notifyByEmail(env, submissionId, fields) {
-  const apiKey = (env.RESEND_API_KEY || "").trim();
-  const recipient = (env.CONTACT_NOTIFY_TO || "").trim();
-  if (!apiKey || !recipient) return;
+function escapeHtml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
-  const sender = (env.CONTACT_NOTIFY_FROM || "FC Consulting Engineers <beth.t@example.com>").trim();
-  const body = [
-    `Submission ID: ${submissionId}`,
-    `Name: ${fields.name}`,
-    `Organisation: ${fields.organisation || "Not provided"}`,
-    `Email: ${fields.email}`,
-    `Phone: ${fields.phone || "Not provided"}`,
-    `Address: ${fields.address || "Not provided"}`,
-    `City: ${fields.city || "Not provided"}`,
-    `Country: ${fields.country || "Not provided"}`,
-    `Service: ${fields.service || "Not specified"}`,
-    "",
-    "Project details:",
-    fields.message,
-  ].join("\n");
+function notificationConfigured(env) {
+  return Boolean(
+    (env.RESEND_API_KEY || "").trim() &&
+      (env.CONTACT_NOTIFY_TO || "").trim() &&
+      (env.CONTACT_FROM || env.CONTACT_NOTIFY_FROM || "").trim(),
+  );
+}
+
+async function notifyByEmail(env, submissionId, fields) {
+  if (!notificationConfigured(env)) return;
+
+  const apiKey = env.RESEND_API_KEY.trim();
+  const recipient = env.CONTACT_NOTIFY_TO.trim();
+  const sender = (env.CONTACT_FROM || env.CONTACT_NOTIFY_FROM).trim();
+  const submittedAt = fields.createdAt || new Date().toISOString();
+  const rows = [
+    ["Submission ID", String(submissionId)],
+    ["Name", fields.name],
+    ["Email", fields.email],
+    ["Phone", fields.phone || "Not provided"],
+    ["Organisation", fields.organisation || "Not provided"],
+    ["Service", fields.service || "Not specified"],
+    ["Time", submittedAt],
+    ["Message", fields.message],
+  ];
+  const text = rows.map(([label, value]) => `${label}: ${value}`).join("\n");
+  const html =
+    "<table>" +
+    rows
+      .map(
+        ([label, value]) =>
+          `<tr><th align="left">${escapeHtml(label)}</th><td>${escapeHtml(value).replace(/\n/g, "<br>")}</td></tr>`,
+      )
+      .join("") +
+    "</table>";
 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -135,7 +158,8 @@ async function notifyByEmail(env, submissionId, fields) {
       to: [recipient],
       reply_to: fields.email,
       subject: `New FCCE callback request #${submissionId}`,
-      text: body,
+      text,
+      html,
     }),
   });
   if (!response.ok) {
@@ -188,15 +212,16 @@ async function handlePost(context) {
   }
 
   let submissionId;
+  const createdAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   try {
-    submissionId = await saveSubmission(env.DB, fields);
+    submissionId = await saveSubmission(env.DB, fields, createdAt);
   } catch (error) {
     console.error("Failed to store callback submission", error);
     return fail(request, ["We couldn’t send your request. Please try again."], 500, "/contact?error=1#callback");
   }
 
   try {
-    await notifyByEmail(env, submissionId, fields);
+    await notifyByEmail(env, submissionId, { ...fields, createdAt });
   } catch (error) {
     console.error(`Callback submission ${submissionId} was stored but email delivery failed`, error);
   }

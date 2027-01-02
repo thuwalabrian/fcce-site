@@ -53,7 +53,8 @@ The Jinja templates stay the source of truth. `scripts/build_static.py` renders 
 - slashless pages such as `/about` from `about.html` (Cloudflare Pages redirects `/about.html` to `/about`)
 - every service and project detail page
 - `404.html`, `sitemap.xml`, `robots.txt`, `_redirects`, and `static/` with the existing content-hashed asset URLs
-- canonical URLs, Open Graph tags and the sitemap using `FCCE_SITE_URL` (default `https://fcce-site.pages.dev`)
+- canonical URLs, Open Graph tags and the sitemap using `SITE_URL` (default `https://fcce-site.pages.dev`; `FCCE_SITE_URL` remains an alias)
+- the public contact email from `CONTACT_EMAIL` (default `info@fcceconsultingmw.com`)
 
 The callback form still posts to `/contact` with no JavaScript required. `functions/contact.js` validates the submission, applies the honeypot and a per-IP rate limit, stores the row in the D1 database bound as `DB`, then redirects to `/contact?sent=1#callback`, `/contact?error=1#callback` or `/contact?rate_limited=1#callback`. Optional email runs only when both `RESEND_API_KEY` and `CONTACT_NOTIFY_TO` are set.
 
@@ -86,7 +87,7 @@ npx wrangler d1 migrations apply fcce-contact --local
 npx wrangler pages dev dist
 ```
 
-Optional Pages environment variables: `RESEND_API_KEY`, `CONTACT_NOTIFY_TO`, `CONTACT_NOTIFY_FROM`, and `RATE_LIMIT_SECRET`. The form works when the email variables are unset.
+Optional Pages environment variables: `RESEND_API_KEY`, `CONTACT_FROM`, `CONTACT_NOTIFY_TO`, `CANONICAL_HOST`, and `RATE_LIMIT_SECRET`. The form works when the email variables are unset. Launch steps are in `docs/GO_LIVE.md`.
 
 `wrangler.toml` sets `name = "fcce-site"`, `pages_build_output_dir = "dist"`, and the D1 binding `DB` for database `fcce-contact` (`database_id` `4621c002-7d20-4997-96ff-9d4c04e0635b`).
 

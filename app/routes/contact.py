@@ -96,14 +96,15 @@ async def submit_contact(
         country=country,
     )
 
-    try:
-        email_notifier.send_submission_notification(submission_id=submission_id, name=name,
-            organisation=organisation, email=email, phone=phone, address=address, city=city,
-            country=country, service=service, message=message)
-    except email_notifier.EmailConfigurationError:
-        logger.error("Callback submission %s was stored but SMTP notification is not configured", submission_id)
-    except email_notifier.EmailNotificationError:
-        logger.exception("Callback submission %s was stored but email delivery failed", submission_id)
+    if email_notifier.notification_configured():
+        try:
+            email_notifier.send_submission_notification(submission_id=submission_id, name=name,
+                organisation=organisation, email=email, phone=phone, address=address, city=city,
+                country=country, service=service, message=message)
+        except email_notifier.EmailConfigurationError:
+            logger.error("Callback submission %s was stored but email notification is not configured", submission_id)
+        except email_notifier.EmailNotificationError:
+            logger.exception("Callback submission %s was stored but email delivery failed", submission_id)
 
     if _wants_json(request):
         return JSONResponse(
