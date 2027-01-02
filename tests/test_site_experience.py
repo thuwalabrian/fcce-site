@@ -210,6 +210,16 @@ def test_contact_page_shows_map_and_single_phone_number(client):
     assert response.status_code == 200
     assert "Our location" in response.text
     assert "Our offices" not in response.text
+    assert "Let’s talk about" in response.text
+    assert "Based at Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi. Call, email, WhatsApp us" not in response.text
+    assert "contact-hero-facts" not in response.text
+    contact_main = response.text.split("<main", 1)[1].split("</main>", 1)[0]
+    assert contact_main.count('href="tel:+265992770811"') == 1
+    assert contact_main.count('href="https://wa.me/265992770811"') == 1
+    assert contact_main.count('href="mailto:info@fcceconsultingmw.com"') == 1
+    assert contact_main.count("Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi") == 2
+    assert "Find FC Consulting Engineers in Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi." in contact_main
+    assert 'title="Map of FC Consulting Engineers at Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi"' in contact_main
     assert 'src="https://www.google.com/maps?q=-13.865918,33.760748&amp;z=16&amp;output=embed"' in response.text
     assert 'loading="lazy"' in response.text
     assert 'title="Map of FC Consulting Engineers at Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi"' in response.text

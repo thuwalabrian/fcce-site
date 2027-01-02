@@ -86,6 +86,9 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     assert "Open in Google Maps" in contact
     assert "+265 992 770 811" in contact
     assert "Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi" in contact
+    assert "Based at Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi. Call, email, WhatsApp us" not in contact
+    assert "contact-hero-facts" not in contact
+    assert "contact-hero-facts" not in (dist / "static" / "css" / "styles.css").read_text(encoding="utf-8")
     assert '"streetAddress": "Area 25 Sector 4, Ufulu Street"' in contact
     assert '"streetAddress": "Area 25 Sector 4, Ufulu Street"' in home
     assert SITE_URL in sitemap

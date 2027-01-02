@@ -520,8 +520,7 @@ body.nav-open .site-header {
   letter-spacing: -0.04em;
 }
 .page-lede { max-width: 62ch; color: rgba(243, 238, 228, 0.82); font-size: 1.05rem; }
-.page-hero-facts,
-.contact-hero-facts {
+.page-hero-facts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.7rem;
@@ -529,8 +528,7 @@ body.nav-open .site-header {
   margin: 1.15rem 0 0;
   padding: 0;
 }
-.page-hero-facts li,
-.contact-hero-facts li {
+.page-hero-facts li {
   padding: 0.75rem 0.85rem;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 14px;
@@ -539,28 +537,11 @@ body.nav-open .site-header {
   font-size: 0.86rem;
   line-height: 1.35;
 }
-.page-hero-facts strong,
-.contact-hero-facts span,
-.contact-hero-facts strong,
-.contact-hero-facts a {
+.page-hero-facts strong {
   display: block;
-}
-.page-hero-facts strong,
-.contact-hero-facts a,
-.contact-hero-facts strong {
   color: #fff;
   font-weight: 700;
 }
-.contact-hero-facts span {
-  margin-bottom: 0.2rem;
-  color: var(--lime);
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.contact-hero-facts a { text-decoration: none; }
-.contact-hero-facts a:hover { color: var(--lime); }
 .page-hero-facts-compact li { padding: 0.62rem 0.8rem; }
 .page-hero-facts-compact strong { font-size: 0.95rem; }
 .section-intro { max-width: 62ch; margin-top: 0.9rem; color: var(--muted); }
@@ -1046,7 +1027,6 @@ body.nav-open .site-header {
 .footer-addresses { gap: 1rem; }
 .footer-addresses li { display: flex; flex-direction: column; gap: 0.15rem; }
 .footer-office { color: #fff; font-weight: 700; overflow-wrap: anywhere; }
-.contact-hero-facts strong { overflow-wrap: anywhere; }
 .footer-role { font-weight: 500; font-size: 0.75rem; color: rgba(243, 238, 228, 0.55); }
 .footer-addr { font-size: 0.86rem; color: rgba(243, 238, 228, 0.6); }
 .footer-callout {
@@ -1237,8 +1217,7 @@ body.nav-open .site-header {
   .hero-main { grid-template-columns: 1fr; gap: 1rem; }
   .hero-service-card { justify-self: stretch; width: 100%; }
   .hero-title { white-space: nowrap; font-size: clamp(1.15rem, 3.4vw, 2.1rem); }
-  .page-hero-facts,
-  .contact-hero-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page-hero-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .project-detail-layout,
   .contact-grid,
   .service-detail-hero .container,
@@ -1280,8 +1259,7 @@ body.nav-open .site-header {
   .hero-service-tab { font-size: 0.64rem; padding-inline: 0.2rem; }
   .hero-proof li:nth-child(1),
   .hero-proof li:nth-child(3) { display: none; }
-  .page-hero-facts,
-  .contact-hero-facts { grid-template-columns: 1fr 1fr; }
+  .page-hero-facts { grid-template-columns: 1fr 1fr; }
   .page-hero-compact { padding: calc(var(--header-h) + 0.55rem) 0 2.3rem; }
   .page-hero-compact .page-title { font-size: clamp(1.55rem, 7vw, 1.9rem); }
   .page-hero-compact .page-lede { font-size: 0.92rem; }
