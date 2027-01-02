@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from app.site_content import PROJECT_CATALOGUE, SERVICE_REDIRECTS, SERVICES
+from app.site_content import DELIVERABLES, PROJECT_CATALOGUE, SERVICE_REDIRECTS, SERVICES
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://fcce-site.pages.dev"
@@ -131,8 +131,18 @@ def test_built_services_pages_keep_every_service(tmp_path):
     detail_pages = sorted((dist / "services").glob("*.html"))
 
     assert len(SERVICES) == 16
-    assert listing.count('class="service-summary reveal') == 16
+    assert listing.count('class="compact-card service-summary reveal') == 16
     assert "service-summary-list" in listing
+    assert "compact-grid" in listing
+    assert "Tangible outputs you can act on." in listing
+    assert listing.count('class="compact-card reveal"') == len(DELIVERABLES)
+    for item in DELIVERABLES:
+        assert item in listing
+    styles = (dist / "static" / "css" / "styles.css").read_text(encoding="utf-8")
+    assert ".compact-grid" in styles
+    assert "grid-template-columns: repeat(2, minmax(0, 1fr));" in styles
+    assert ".compact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }" in styles
+    assert ".compact-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }" in styles
     assert "Featured service" in listing
     assert "esia-feature" not in listing
     assert "data-service-filter" not in listing

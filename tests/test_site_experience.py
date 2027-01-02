@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.site_content import SERVICES
+from app.site_content import DELIVERABLES, SERVICES
 
 
 @pytest.fixture
@@ -77,6 +77,9 @@ def test_homepage_has_editorial_hero_and_services(client):
     assert "/static/js/main.js?v=" in response.text
     script = client.get("/static/js/main.js")
     styles = client.get("/static/css/styles.css")
+    assert ".compact-grid" in styles.text
+    assert ".compact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }" in styles.text
+    assert ".compact-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }" in styles.text
     assert script.status_code == 200
     assert "reducedMotion ? 8000 : 3000" in script.text
     assert "5000" not in script.text
@@ -263,7 +266,15 @@ def test_services_catalogue_uses_summaries_esia_and_detail_pages(client):
 
     assert listing.status_code == 200
     assert len(SERVICES) == 16
-    assert listing.text.count('class="service-summary reveal') == 16
+    assert listing.text.count('class="compact-card service-summary reveal') == 16
+    assert "Tangible outputs you can act on." in listing.text
+    assert 'class="compact-grid deliverable-list"' in listing.text
+    assert listing.text.count('class="compact-card reveal"') == len(DELIVERABLES)
+    for item in DELIVERABLES:
+        assert item in listing.text
+    detail = client.get("/services/design-development")
+    assert "Tangible outputs you can act on." not in detail.text
+    assert "<h3>Deliverables</h3>" in detail.text
     assert "esia-feature" not in listing.text
     assert "data-service-filter" not in listing.text
     assert "service-groups" not in listing.text
