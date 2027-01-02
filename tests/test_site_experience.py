@@ -210,7 +210,10 @@ def test_contact_page_shows_map_and_single_phone_number(client):
     assert response.status_code == 200
     assert "Our location" in response.text
     assert "Our offices" not in response.text
-    assert "Let’s talk about" in response.text
+    assert "<title>Contact us | FC Consulting Engineers</title>" in response.text
+    assert 'class="eyebrow reveal">Contact us</p>' in response.text
+    assert 'Get in <span class="accent">touch.</span>' in response.text
+    assert "Let’s talk about" not in response.text
     assert "Based at Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi. Call, email, WhatsApp us" not in response.text
     assert "contact-hero-facts" not in response.text
     contact_main = response.text.split("<main", 1)[1].split("</main>", 1)[0]
@@ -323,7 +326,6 @@ def test_inner_page_heroes_use_subtle_themed_backgrounds(client):
         "/services": PAGE_HERO_IMAGES["services"],
         "/projects": PAGE_HERO_IMAGES["projects"],
         "/about": PAGE_HERO_IMAGES["about"],
-        "/contact": PAGE_HERO_IMAGES["contact"],
         "/missing-page": PAGE_HERO_IMAGES["not_found"],
     }
     for path, image in pages.items():
@@ -331,6 +333,11 @@ def test_inner_page_heroes_use_subtle_themed_backgrounds(client):
         assert response.status_code in {200, 404}
         assert f'class="page-hero-bg" src="{image}"' in response.text
         assert 'fetchpriority="high"' in response.text
+
+    contact = client.get("/contact")
+    assert contact.status_code == 200
+    assert "page-hero-bg" not in contact.text
+    assert "contact-dusk-lines.webp" not in contact.text
 
     esia = client.get("/services/environmental-social-impact-assessment")
     design = client.get("/services/design-development")

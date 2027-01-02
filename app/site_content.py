@@ -20,7 +20,6 @@ PAGE_HERO_IMAGES = {
     "services": "/static/img/media/page-heroes/services-substation.webp",
     "projects": "/static/img/media/page-heroes/projects-wind.webp",
     "about": "/static/img/media/page-heroes/about-engineers.webp",
-    "contact": "/static/img/media/page-heroes/contact-dusk-lines.webp",
     "not_found": "/static/img/media/page-heroes/contact-dusk-lines.webp",
     "power": "/static/img/media/page-heroes/contact-dusk-lines.webp",
     "energy": "/static/img/media/page-heroes/design-solar.webp",

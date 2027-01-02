@@ -507,7 +507,7 @@ body.nav-open .site-header {
   filter: saturate(0.42) brightness(0.9);
   pointer-events: none;
 }
-.page-hero::after {
+.page-hero:has(.page-hero-bg)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1321,6 +1321,6 @@ body.nav-open .site-header {
 @media print {
   .site-header, .whatsapp-fab, .scroll-progress, .nav-toggle, .nav-backdrop { display: none !important; }
   .hero, .page-hero, .cta-band, .site-footer { background: #fff; color: #000; }
-  .page-hero-bg, .page-hero::after { display: none; }
+  .page-hero-bg, .page-hero:has(.page-hero-bg)::after { display: none; }
   body { background: #fff; }
 }
