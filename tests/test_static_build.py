@@ -73,6 +73,9 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     assert "https://www.google.com/maps?q=-13.865918,33.760748" in contact
     assert "Open in Google Maps" in contact
     assert "+265 992 770 811" in contact
+    assert "Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi" in contact
+    assert '"streetAddress": "Area 25 Sector 4, Ufulu Street"' in contact
+    assert '"streetAddress": "Area 25 Sector 4, Ufulu Street"' in home
     assert SITE_URL in sitemap
     assert f"{SITE_URL}/services/{SERVICES[0]['slug']}" in sitemap
     assert f"Sitemap: {SITE_URL}/sitemap.xml" in robots
@@ -117,6 +120,8 @@ def test_built_services_pages_keep_every_service(tmp_path):
 
     assert len(SERVICES) == 16
     assert listing.count('class="service-summary reveal') == 16
+    assert "service-summary-list" in listing
+    assert "Featured service" in listing
     assert "esia-feature" not in listing
     assert "data-service-filter" not in listing
     assert "service-groups" not in listing

@@ -182,14 +182,18 @@ def test_contact_page_shows_map_and_single_phone_number(client):
     assert "Our offices" not in response.text
     assert 'src="https://www.google.com/maps?q=-13.865918,33.760748&amp;z=16&amp;output=embed"' in response.text
     assert 'loading="lazy"' in response.text
-    assert 'title="Map of FC Consulting Engineers in Lilongwe, Malawi"' in response.text
+    assert 'title="Map of FC Consulting Engineers at Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi"' in response.text
     assert 'referrerpolicy="no-referrer-when-downgrade"' in response.text
     assert 'href="https://maps.app.goo.gl/GD1DAmowbcDApueGA"' in response.text
     assert "Open in Google Maps" in response.text
     assert "+265 992 770 811" in response.text
     assert 'href="tel:+265992770811"' in response.text
     assert 'href="https://wa.me/265992770811"' in response.text
-    assert "Lilongwe, Malawi" in response.text
+    assert "Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi" in response.text
+    assert '"streetAddress": "Area 25 Sector 4, Ufulu Street"' in response.text
+    assert '"addressLocality": "Lilongwe"' in response.text
+    homepage_footer = homepage.text
+    assert "Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi" in homepage_footer
     for page in (response.text, homepage.text):
         assert "888 107 134" not in page
         assert "888107134" not in page
