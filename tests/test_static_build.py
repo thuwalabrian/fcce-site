@@ -118,6 +118,9 @@ def test_built_projects_pages_have_no_location_map(tmp_path):
     assert offenders == []
     projects = (dist / "projects.html").read_text(encoding="utf-8")
     assert projects.count('class="project-card reveal') == 16
+    assert "data-filter=" not in projects
+    assert "projects-hero-card" not in projects
+    assert "Previous projects" in projects
 
 
 def test_built_html_does_not_reference_onrender(tmp_path):

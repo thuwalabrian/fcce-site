@@ -3,55 +3,21 @@
 {% block description %}Sixteen documented FC Consulting Engineers projects delivered between 2011 and 2019 in Malawi and Southern Africa, from water systems and policy analysis to solar, grid and waste-to-energy work.{% endblock %}
 
 {% block content %}
-<section class="page-hero">
-  <div class="container projects-hero-grid">
-    <div>
-      <p class="eyebrow reveal">Previous projects</p>
-      <h1 class="page-title reveal">A track record across <span class="accent">Malawi and Southern Africa.</span></h1>
-      <p class="page-lede reveal">Sixteen documented assignments from 2011 to 2019, covering water systems, energy policy, solar microgrids, utility-scale plants and waste-to-energy.</p>
-      <div class="portfolio-metrics reveal" aria-label="Portfolio overview">
-        <span><strong>{{ site.PROJECTS | length }}</strong> documented projects</span>
-        <span><strong>2011–2019</strong> years represented</span>
-        <span><strong>Malawi</strong> and the region</span>
-      </div>
+<section class="page-hero page-hero-compact">
+  <div class="container">
+    <p class="eyebrow reveal">Previous projects</p>
+    <h1 class="page-title reveal">A track record across <span class="accent">Malawi and Southern Africa.</span></h1>
+    <p class="page-lede reveal">Sixteen documented assignments from 2011 to 2019, covering water systems, energy policy, solar microgrids, utility-scale plants and waste-to-energy.</p>
+    <div class="portfolio-metrics reveal" aria-label="Portfolio overview">
+      <span><strong>{{ site.PROJECTS | length }}</strong> documented projects</span>
+      <span><strong>2011–2019</strong> years represented</span>
+      <span><strong>Malawi</strong> and the region</span>
     </div>
-    {% set spotlight = site.FEATURED_PROJECTS[0] %}
-    <a class="projects-hero-card reveal" href="/projects/{{ spotlight.slug }}">
-      <img src="{{ spotlight.image }}" alt="{{ spotlight.alt }}" fetchpriority="high" decoding="async">
-      <span>{{ spotlight.category }}</span>
-      <strong>{{ spotlight.title }}</strong>
-    </a>
   </div>
 </section>
 
 <section class="section sheet section-catalogue">
   <div class="container">
-    <div class="portfolio-toolbar">
-      <p class="portfolio-count" data-project-count aria-live="polite">{{ site.PROJECTS | length }} projects</p>
-      <div class="project-controls" data-project-controls hidden>
-        <label class="project-search">
-          <span>Search projects</span>
-          <input type="search" data-project-search placeholder="Project, client or location" autocomplete="off" aria-controls="project-results">
-        </label>
-        <label class="project-category">
-          <span>Project focus</span>
-          <select data-project-category aria-controls="project-results">
-            <option value="all">All project types</option>
-            {% for category in site.PROJECT_CATALOGUE | map(attribute='category') | unique | sort %}
-            <option value="{{ category }}">{{ category }}</option>
-            {% endfor %}
-          </select>
-        </label>
-        <button class="btn btn-ghost project-reset" type="button" data-clear-project-filters>Clear filters</button>
-      </div>
-      <div class="filter-bar" data-filter-bar aria-label="Filter projects by year">
-        <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All years</button>
-        {% for year in site.PROJECTS | map(attribute='year') | unique | sort(reverse=true) %}
-        <button class="filter-btn" type="button" data-filter="{{ year }}" aria-pressed="false">{{ year }}</button>
-        {% endfor %}
-      </div>
-    </div>
-
     <div class="project-card-grid" id="project-results" data-project-grid>
       {% for project in site.PROJECT_CATALOGUE %}
       <article class="project-card reveal{% if project in site.FEATURED_PROJECTS %} project-card-featured{% endif %}" data-year="{{ project.year }}" data-category="{{ project.category }}">
@@ -70,7 +36,6 @@
       </article>
       {% endfor %}
     </div>
-    <p class="portfolio-empty" data-no-projects hidden>No projects match those filters. Try a different search or clear the filters.</p>
   </div>
 </section>
 

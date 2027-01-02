@@ -73,18 +73,17 @@ def test_projects_page_lists_work_without_a_location_map(client):
     assert response.text.count('class="project-card reveal') == 16
 
 
-def test_project_portfolio_renders_all_projects_with_filter_accessibility(client):
+def test_project_portfolio_renders_all_projects_without_filter_chrome(client):
     response = client.get("/projects")
 
     assert response.status_code == 200
     assert response.text.count('class="project-card reveal') == 16
     assert response.text.count("project-card-featured") == 3
-    assert 'data-filter="all" aria-pressed="true"' in response.text
-    assert 'data-project-count aria-live="polite">16 projects' in response.text
-    assert 'type="search" data-project-search' in response.text
-    assert 'data-project-category aria-controls="project-results"' in response.text
+    assert "data-filter=" not in response.text
+    assert "data-project-search" not in response.text
+    assert "data-project-category" not in response.text
+    assert "projects-hero-card" not in response.text
     assert 'data-category="Solar microgrid"' in response.text
-    assert 'data-no-projects hidden' in response.text
     assert 'href="/projects/design-of-an-80-kw-solar-photovoltaic-microgrid-for-sitolo-village"' in response.text
 
 
