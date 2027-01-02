@@ -14,6 +14,40 @@ REGISTRATION_LINE = "Registered with relevant regulatory bodies"
 EMAIL = DEFAULT_CONTACT_EMAIL
 HERO_IMAGE = "/static/img/media/hero/energy-power.webp"
 
+# Inner-page hero backgrounds are compressed WebP derivatives of photographs
+# already stored in static/img/media. They sit behind the dark page heroes.
+PAGE_HERO_IMAGES = {
+    "services": "/static/img/media/page-heroes/services-substation.webp",
+    "projects": "/static/img/media/page-heroes/projects-wind.webp",
+    "about": "/static/img/media/page-heroes/about-engineers.webp",
+    "contact": "/static/img/media/page-heroes/contact-dusk-lines.webp",
+    "not_found": "/static/img/media/page-heroes/contact-dusk-lines.webp",
+    "power": "/static/img/media/page-heroes/contact-dusk-lines.webp",
+    "energy": "/static/img/media/page-heroes/design-solar.webp",
+    "environment": "/static/img/media/page-heroes/environment-landscape.webp",
+    "delivery": "/static/img/media/page-heroes/services-substation.webp",
+    "assurance": "/static/img/media/page-heroes/about-engineers.webp",
+}
+
+SERVICE_HERO_THEMES = {
+    "planning-studies": "power",
+    "environmental-social-impact-assessment": "environment",
+    "inception": "energy",
+    "concept-and-viability": "energy",
+    "design-development": "energy",
+    "documentation-and-procurement": "delivery",
+    "contract-administration": "delivery",
+    "construction-monitoring": "delivery",
+    "close-out": "delivery",
+    "engineering-management": "assurance",
+    "principal-agent": "assurance",
+    "quality-assurance": "assurance",
+    "lead-professional-engineer": "power",
+    "additional-specialist-services": "energy",
+    "health-and-safety-support": "environment",
+    "proceedings-support": "assurance",
+}
+
 # Hero rotator images are compressed WebP derivatives of photographs already
 # stored in static/img/media. No new third-party images were added.
 HERO_SLIDES = [
@@ -598,6 +632,8 @@ DELIVERABLES = [
 for _service, _media in zip(SERVICES, SERVICE_MEDIA):
     _service["image"] = _media["image"]
     _service["alt"] = _media["alt"]
+    _theme = SERVICE_HERO_THEMES[_service["slug"]]
+    _service["hero_image"] = PAGE_HERO_IMAGES[_theme]
 
 for _stat in STATS:
     if _stat["label"] == "Specialist services":

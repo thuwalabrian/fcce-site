@@ -4,6 +4,8 @@
 
 {% block content %}
 <section class="page-hero">
+  {% set page_hero_image = site.PAGE_HERO_IMAGES.contact %}
+  {% include "partials/page_hero_bg.html" %}
   <div class="container">
     <p class="eyebrow reveal">Contact</p>
     <h1 class="page-title reveal">Let’s talk about <span class="accent">your project.</span></h1>

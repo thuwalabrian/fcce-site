@@ -4,6 +4,8 @@
 
 {% block content %}
 <section class="page-hero page-hero-compact">
+  {% set page_hero_image = site.PAGE_HERO_IMAGES.services %}
+  {% include "partials/page_hero_bg.html" %}
   <div class="container">
     <p class="eyebrow reveal">Our services</p>
     <h1 class="page-title reveal">Engineering services for <span class="accent">power, energy and environment.</span></h1>

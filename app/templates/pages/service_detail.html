@@ -4,6 +4,9 @@
 
 {% block content %}
 <section class="page-hero service-detail-hero">
+  {% set page_hero_image = service.hero_image %}
+  {% set page_hero_priority = "low" %}
+  {% include "partials/page_hero_bg.html" %}
   <div class="container">
     <div>
       <p class="eyebrow reveal"><a href="/services" class="breadcrumb-link">Services</a> / {{ service.title }}</p>

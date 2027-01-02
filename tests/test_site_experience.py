@@ -314,3 +314,30 @@ def test_services_catalogue_uses_summaries_esia_and_detail_pages(client):
     assert redirected.headers["location"] == "/services/environmental-social-impact-assessment"
     assert "<loc>http://testserver/services/environmental-social-impact-assessment</loc>" in sitemap.text
     assert client.get("/services/not-a-real-service").status_code == 404
+
+
+def test_inner_page_heroes_use_subtle_themed_backgrounds(client):
+    from app.site_content import PAGE_HERO_IMAGES, SERVICES
+
+    pages = {
+        "/services": PAGE_HERO_IMAGES["services"],
+        "/projects": PAGE_HERO_IMAGES["projects"],
+        "/about": PAGE_HERO_IMAGES["about"],
+        "/contact": PAGE_HERO_IMAGES["contact"],
+        "/missing-page": PAGE_HERO_IMAGES["not_found"],
+    }
+    for path, image in pages.items():
+        response = client.get(path)
+        assert response.status_code in {200, 404}
+        assert f'class="page-hero-bg" src="{image}"' in response.text
+        assert 'fetchpriority="high"' in response.text
+
+    esia = client.get("/services/environmental-social-impact-assessment")
+    design = client.get("/services/design-development")
+    planning = client.get("/services/planning-studies")
+    project = client.get("/projects/" + client.get("/projects").text.split('href="/projects/', 1)[1].split('"', 1)[0])
+    assert PAGE_HERO_IMAGES["environment"] in esia.text
+    assert PAGE_HERO_IMAGES["energy"] in design.text
+    assert PAGE_HERO_IMAGES["power"] in planning.text
+    assert PAGE_HERO_IMAGES["projects"] in project.text
+    assert {service["hero_image"] for service in SERVICES} <= set(PAGE_HERO_IMAGES.values())

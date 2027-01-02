@@ -486,6 +486,7 @@ body.nav-open .site-header {
 /* ---------- Page heroes ---------- */
 .page-hero {
   position: relative;
+  isolation: isolate;
   background:
     radial-gradient(640px 280px at 100% 0%, rgba(42, 90, 166, 0.18), transparent 60%),
     radial-gradient(520px 240px at 0% 100%, rgba(27, 104, 68, 0.22), transparent 55%),
@@ -493,6 +494,42 @@ body.nav-open .site-header {
   color: var(--sand);
   padding: calc(var(--header-h) + 1.7rem) 0 2.3rem;
   overflow: hidden;
+}
+.page-hero-bg {
+  position: absolute;
+  inset: -4%;
+  z-index: 0;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 1;
+  filter: saturate(0.42) brightness(0.9);
+  pointer-events: none;
+}
+.page-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(7, 20, 15, 0.8) 0%, rgba(7, 20, 15, 0.74) 48%, rgba(7, 20, 15, 0.82) 100%),
+    radial-gradient(640px 280px at 100% 0%, rgba(42, 90, 166, 0.16), transparent 60%),
+    radial-gradient(520px 240px at 0% 100%, rgba(27, 104, 68, 0.18), transparent 55%);
+}
+.page-hero > .container {
+  position: relative;
+  z-index: 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-hero-bg {
+    animation: page-hero-drift 32s ease-in-out infinite alternate;
+  }
+}
+@keyframes page-hero-drift {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.08) translate3d(-1.4%, 0.6%, 0); }
 }
 .page-hero-tall { min-height: 62svh; display: flex; align-items: center; }
 .page-hero-compact {
@@ -520,6 +557,7 @@ body.nav-open .site-header {
   letter-spacing: -0.04em;
 }
 .page-lede { max-width: 62ch; color: rgba(243, 238, 228, 0.82); font-size: 1.05rem; }
+.page-hero .page-lede { color: var(--sand); }
 .page-hero-facts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1283,5 +1321,6 @@ body.nav-open .site-header {
 @media print {
   .site-header, .whatsapp-fab, .scroll-progress, .nav-toggle, .nav-backdrop { display: none !important; }
   .hero, .page-hero, .cta-band, .site-footer { background: #fff; color: #000; }
+  .page-hero-bg, .page-hero::after { display: none; }
   body { background: #fff; }
 }
