@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -44,6 +45,12 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     home = (dist / "index.html").read_text(encoding="utf-8")
     contact = (dist / "contact.html").read_text(encoding="utf-8")
     about = (dist / "about.html").read_text(encoding="utf-8")
+    nav_order = ["Home", "Services", "Projects", "About", "Contact us"]
+    for page in (home, about, contact, (dist / "services.html").read_text(encoding="utf-8"), (dist / "projects.html").read_text(encoding="utf-8")):
+        header_nav = page.split('class="nav-list"', 1)[1].split("</ul>", 1)[0]
+        footer_nav = page.split('class="footer-links"', 1)[1].split("</ul>", 1)[0]
+        assert [label.strip() for label in re.findall(r">\s*([^<]+?)\s*</a>", header_nav)] == nav_order
+        assert [label.strip() for label in re.findall(r">\s*([^<]+?)\s*</a>", footer_nav)] == nav_order
     sitemap = (dist / "sitemap.xml").read_text(encoding="utf-8")
     robots = (dist / "robots.txt").read_text(encoding="utf-8")
     redirects = (dist / "_redirects").read_text(encoding="utf-8")

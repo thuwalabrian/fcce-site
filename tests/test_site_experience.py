@@ -19,6 +19,24 @@ def client(tmp_path, monkeypatch):
         yield test_client
 
 
+NAV_ORDER = ["Home", "Services", "Projects", "About", "Contact us"]
+
+
+def _nav_labels(html: str, marker: str) -> list[str]:
+    block = html.split(marker, 1)[1].split("</ul>", 1)[0]
+    return re.findall(r">\s*([^<]+?)\s*</a>", block)
+
+
+def test_site_navigation_uses_the_requested_order(client):
+    for path in ("/", "/about", "/services", "/projects", "/contact"):
+        page = client.get(path)
+        assert page.status_code == 200
+        assert _nav_labels(page.text, 'class="nav-list"') == NAV_ORDER
+        assert _nav_labels(page.text, 'class="footer-links"') == NAV_ORDER
+        assert ">Contact<" not in page.text.split('class="nav-list"', 1)[1].split("</nav>", 1)[0]
+        assert "Start a project" in page.text
+
+
 def test_homepage_has_editorial_hero_and_services(client):
     response = client.get("/")
 

@@ -108,10 +108,10 @@ SERVICE_MEDIA = [
 
 NAV = [
     {"label": "Home", "href": "/", "key": "home"},
-    {"label": "About", "href": "/about", "key": "about"},
     {"label": "Services", "href": "/services", "key": "services"},
     {"label": "Projects", "href": "/projects", "key": "projects"},
-    {"label": "Contact", "href": "/contact", "key": "contact"},
+    {"label": "About", "href": "/about", "key": "about"},
+    {"label": "Contact us", "href": "/contact", "key": "contact"},
 ]
 
 PHONE = "+265 992 770 811"
