@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.site_content import SERVICES
+from app.site_content import DELIVERABLES, SERVICES
 
 
 @pytest.fixture
@@ -17,6 +17,32 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("FCCE_DB_PATH", str(tmp_path / "site.db"))
     with TestClient(app) as test_client:
         yield test_client
+
+
+NAV_ORDER = ["Home", "Services", "Projects", "About", "Contact us"]
+
+
+def _nav_labels(html: str, marker: str) -> list[str]:
+    block = html.split(marker, 1)[1].split("</ul>", 1)[0]
+    return re.findall(r">\s*([^<]+?)\s*</a>", block)
+
+
+def test_site_navigation_uses_the_requested_order(client):
+    for path in ("/", "/about", "/services", "/projects", "/contact"):
+        page = client.get(path)
+        assert page.status_code == 200
+        header_nav = page.text.split('id="site-nav"', 1)[1].split("</nav>", 1)[0]
+        assert _nav_labels(page.text, 'class="nav-list"') == NAV_ORDER
+        assert _nav_labels(page.text, 'class="footer-links"') == NAV_ORDER
+        assert ">Contact<" not in header_nav
+        assert "Start a project" not in header_nav
+        assert 'class="nav-link btn btn-primary nav-cta' in header_nav
+        assert header_nav.count("Contact us") == 1
+    contact = client.get("/contact")
+    contact_nav = contact.text.split('id="site-nav"', 1)[1].split("</nav>", 1)[0]
+    assert 'class="nav-link btn btn-primary nav-cta is-active"' in contact_nav
+    assert 'aria-current="page"' in contact_nav
+    assert "Start a project" in client.get("/").text
 
 
 def test_homepage_has_editorial_hero_and_services(client):
@@ -51,8 +77,12 @@ def test_homepage_has_editorial_hero_and_services(client):
     assert "/static/js/main.js?v=" in response.text
     script = client.get("/static/js/main.js")
     styles = client.get("/static/css/styles.css")
+    assert ".compact-grid" in styles.text
+    assert ".compact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }" in styles.text
+    assert ".compact-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }" in styles.text
     assert script.status_code == 200
-    assert "reducedMotion ? 8000 : 5000" in script.text
+    assert "reducedMotion ? 8000 : 3000" in script.text
+    assert "5000" not in script.text
     assert "5600" not in script.text
     assert 'document.addEventListener("visibilitychange"' in script.text
     assert "transition: opacity 0.9s" in styles.text
@@ -180,6 +210,16 @@ def test_contact_page_shows_map_and_single_phone_number(client):
     assert response.status_code == 200
     assert "Our location" in response.text
     assert "Our offices" not in response.text
+    assert "Let’s talk about" in response.text
+    assert "Based at Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi. Call, email, WhatsApp us" not in response.text
+    assert "contact-hero-facts" not in response.text
+    contact_main = response.text.split("<main", 1)[1].split("</main>", 1)[0]
+    assert contact_main.count('href="tel:+265992770811"') == 1
+    assert contact_main.count('href="https://wa.me/265992770811"') == 1
+    assert contact_main.count('href="mailto:info@fcceconsultingmw.com"') == 1
+    assert contact_main.count("Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi") == 2
+    assert "Find FC Consulting Engineers in Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi." in contact_main
+    assert 'title="Map of FC Consulting Engineers at Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi"' in contact_main
     assert 'src="https://www.google.com/maps?q=-13.865918,33.760748&amp;z=16&amp;output=embed"' in response.text
     assert 'loading="lazy"' in response.text
     assert 'title="Map of FC Consulting Engineers at Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi"' in response.text
@@ -236,7 +276,15 @@ def test_services_catalogue_uses_summaries_esia_and_detail_pages(client):
 
     assert listing.status_code == 200
     assert len(SERVICES) == 16
-    assert listing.text.count('class="service-summary reveal') == 16
+    assert listing.text.count('class="compact-card service-summary reveal') == 16
+    assert "Tangible outputs you can act on." in listing.text
+    assert 'class="compact-grid deliverable-list"' in listing.text
+    assert listing.text.count('class="compact-card reveal"') == len(DELIVERABLES)
+    for item in DELIVERABLES:
+        assert item in listing.text
+    detail = client.get("/services/design-development")
+    assert "Tangible outputs you can act on." not in detail.text
+    assert "<h3>Deliverables</h3>" in detail.text
     assert "esia-feature" not in listing.text
     assert "data-service-filter" not in listing.text
     assert "service-groups" not in listing.text

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
 
-from app.site_content import PROJECT_CATALOGUE, SERVICE_REDIRECTS, SERVICES
+from app.site_content import DELIVERABLES, PROJECT_CATALOGUE, SERVICE_REDIRECTS, SERVICES
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://fcce-site.pages.dev"
@@ -44,6 +45,16 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     home = (dist / "index.html").read_text(encoding="utf-8")
     contact = (dist / "contact.html").read_text(encoding="utf-8")
     about = (dist / "about.html").read_text(encoding="utf-8")
+    nav_order = ["Home", "Services", "Projects", "About", "Contact us"]
+    for page in (home, about, contact, (dist / "services.html").read_text(encoding="utf-8"), (dist / "projects.html").read_text(encoding="utf-8")):
+        header_nav = page.split('class="nav-list"', 1)[1].split("</ul>", 1)[0]
+        footer_nav = page.split('class="footer-links"', 1)[1].split("</ul>", 1)[0]
+        site_nav = page.split('id="site-nav"', 1)[1].split("</nav>", 1)[0]
+        assert [label.strip() for label in re.findall(r">\s*([^<]+?)\s*</a>", header_nav)] == nav_order
+        assert [label.strip() for label in re.findall(r">\s*([^<]+?)\s*</a>", footer_nav)] == nav_order
+        assert "Start a project" not in site_nav
+        assert 'nav-cta' in header_nav
+        assert "Contact us" in header_nav
     sitemap = (dist / "sitemap.xml").read_text(encoding="utf-8")
     robots = (dist / "robots.txt").read_text(encoding="utf-8")
     redirects = (dist / "_redirects").read_text(encoding="utf-8")
@@ -63,7 +74,8 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     assert "/static/css/styles.css?v=" in home
     assert "/static/js/main.js?v=" in home
     script = (dist / "static" / "js" / "main.js").read_text(encoding="utf-8")
-    assert "reducedMotion ? 8000 : 5000" in script
+    assert "reducedMotion ? 8000 : 3000" in script
+    assert "5000" not in script
     assert "5600" not in script
     assert 'document.addEventListener("visibilitychange"' in script
     assert f'rel="canonical" href="{SITE_URL}/"' in home
@@ -74,6 +86,9 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     assert "Open in Google Maps" in contact
     assert "+265 992 770 811" in contact
     assert "Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi" in contact
+    assert "Based at Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi. Call, email, WhatsApp us" not in contact
+    assert "contact-hero-facts" not in contact
+    assert "contact-hero-facts" not in (dist / "static" / "css" / "styles.css").read_text(encoding="utf-8")
     assert '"streetAddress": "Area 25 Sector 4, Ufulu Street"' in contact
     assert '"streetAddress": "Area 25 Sector 4, Ufulu Street"' in home
     assert SITE_URL in sitemap
@@ -119,8 +134,18 @@ def test_built_services_pages_keep_every_service(tmp_path):
     detail_pages = sorted((dist / "services").glob("*.html"))
 
     assert len(SERVICES) == 16
-    assert listing.count('class="service-summary reveal') == 16
+    assert listing.count('class="compact-card service-summary reveal') == 16
     assert "service-summary-list" in listing
+    assert "compact-grid" in listing
+    assert "Tangible outputs you can act on." in listing
+    assert listing.count('class="compact-card reveal"') == len(DELIVERABLES)
+    for item in DELIVERABLES:
+        assert item in listing
+    styles = (dist / "static" / "css" / "styles.css").read_text(encoding="utf-8")
+    assert ".compact-grid" in styles
+    assert "grid-template-columns: repeat(2, minmax(0, 1fr));" in styles
+    assert ".compact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }" in styles
+    assert ".compact-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }" in styles
     assert "Featured service" in listing
     assert "esia-feature" not in listing
     assert "data-service-filter" not in listing

@@ -13,9 +13,9 @@
 
 <section class="section sheet section-catalogue">
   <div class="container">
-    <div class="service-summary-list" id="service-catalogue">
+    <div class="compact-grid service-summary-list" id="service-catalogue">
       {% for service in site.SERVICES %}
-      <a class="service-summary reveal{% if service.slug == 'environmental-social-impact-assessment' %} is-featured{% endif %}" href="/services/{{ service.slug }}">
+      <a class="compact-card service-summary reveal{% if service.slug == 'environmental-social-impact-assessment' %} is-featured{% endif %}" href="/services/{{ service.slug }}">
         <span class="service-summary-meta">
           <span class="service-summary-index">{{ '%02d' | format(loop.index) }}</span>
           <span class="service-summary-tag">{{ service.group }}</span>
@@ -30,18 +30,19 @@
 </section>
 
 <section class="section section-tinted">
-  <div class="container split">
-    <div class="split-lead reveal">
+  <div class="container">
+    <div class="section-head reveal">
       <p class="eyebrow">Deliverables</p>
       <h2 class="display">Tangible outputs you can act on.</h2>
     </div>
-    <div class="split-body reveal">
-      <ul class="deliverable-list">
-        {% for item in site.DELIVERABLES %}
-        <li>{{ item }}</li>
-        {% endfor %}
-      </ul>
-    </div>
+    <ul class="compact-grid deliverable-list">
+      {% for item in site.DELIVERABLES %}
+      <li class="compact-card reveal">
+        <span class="service-summary-index">{{ '%02d' | format(loop.index) }}</span>
+        <strong>{{ item }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
   </div>
 </section>
 
