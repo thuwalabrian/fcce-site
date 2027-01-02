@@ -24,6 +24,9 @@ def test_homepage_has_editorial_hero_and_services(client):
 
     assert response.status_code == 200
     assert "Engineering a sustainable future for all" in response.text
+    assert "Wherever our clients work" in response.text
+    assert "Across Africa" not in response.text
+    assert "across Africa" not in response.text
     assert "Electric Power. Energy. Environment." in response.text
     assert "Electrical power... energy... environment" not in response.text
     for path in ("/", "/about", "/services", "/projects", "/contact"):
@@ -57,6 +60,37 @@ def test_homepage_has_editorial_hero_and_services(client):
     assert "Technical leadership behind the advice." not in response.text
     assert 'class="featured-project reveal"' not in response.text
     assert 'class="leader-preview reveal"' not in response.text
+
+
+def test_site_copy_does_not_limit_the_firm_to_africa(client):
+    home = client.get("/")
+    about = client.get("/about")
+    services = client.get("/services")
+    service = client.get("/services/design-development")
+    projects = client.get("/projects")
+
+    assert "across Africa" not in home.text
+    assert "Across Africa" not in home.text
+    assert "across Africa" not in about.text
+    assert "wherever our clients work" in about.text
+    assert "across Malawi and the region" not in services.text
+    assert "wherever our clients work" in services.text
+    assert '"areaServed"' not in home.text
+    assert '"areaServed"' not in service.text
+    assert "A track record across" in projects.text
+    assert "Malawi and Southern Africa." in projects.text
+    assert "Practical Action Southern Africa" in projects.text
+
+
+def test_about_page_says_founded_by_not_led_by(client):
+    about = client.get("/about")
+
+    assert about.status_code == 200
+    assert "partnership company founded by Eng. Mr. Fredrick Munthali and Eng. Dr. Collen Zalengera" in about.text
+    assert "Founded by principal engineers." in about.text
+    assert "led by" not in about.text.lower()
+    assert "Eng. Fredrick Munthali" in about.text
+    assert "Eng. Dr. Collen Zalengera" in about.text
 
 
 def test_registration_wording_avoids_named_regulators(client):

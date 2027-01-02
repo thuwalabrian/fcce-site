@@ -52,6 +52,13 @@ def test_static_build_writes_pages_assets_and_redirects(tmp_path):
     assert 'data-hero-rotator' in home
     assert "Electric Power. Energy. Environment." in home
     assert "Electrical power... energy... environment" not in home
+    assert "Across Africa" not in home
+    assert "across Africa" not in home
+    assert "Wherever our clients work" in home
+    assert '"areaServed"' not in home
+    assert "founded by Eng. Mr. Fredrick Munthali and Eng. Dr. Collen Zalengera" in about
+    assert "Founded by principal engineers." in about
+    assert "led by" not in about.lower()
     assert home.count("data-hero-slide") == 4
     assert "/static/css/styles.css?v=" in home
     assert "/static/js/main.js?v=" in home

@@ -678,7 +678,7 @@ CLIENTS = [
     {"title": "Private sector", "body": "Commercial and industrial organisations investing in reliable, lower-cost energy."},
     {"title": "NGOs", "body": "Non-governmental organisations running energy access and climate programmes."},
     {"title": "Individuals", "body": "Private clients seeking independent technical guidance."},
-    {"title": "Country governments", "body": "National programmes and projects implemented across Malawi and the region."},
+    {"title": "Country governments", "body": "National programmes and projects wherever our clients work."},
     {"title": "Financial institutions", "body": "Banks and lenders requiring technical due diligence and verification."},
     {"title": "Insurance companies", "body": "Insurers seeking independent technical assessment and specialist support."},
     {"title": "Development financiers", "body": "Development banks and financing partners investing in sustainable projects."},
