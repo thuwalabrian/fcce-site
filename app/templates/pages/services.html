@@ -16,13 +16,13 @@
     <div class="service-summary-list" id="service-catalogue">
       {% for service in site.SERVICES %}
       <a class="service-summary reveal{% if service.slug == 'environmental-social-impact-assessment' %} is-featured{% endif %}" href="/services/{{ service.slug }}">
-        <span class="service-summary-index">{{ '%02d' | format(loop.index) }}</span>
-        <span class="service-summary-copy">
-          {% if service.slug == 'environmental-social-impact-assessment' %}<span class="service-summary-kicker">Featured service</span>{% endif %}
-          <strong>{{ service.title }}</strong>
-          <span>{{ service.body }}</span>
+        <span class="service-summary-meta">
+          <span class="service-summary-index">{{ '%02d' | format(loop.index) }}</span>
+          <span class="service-summary-tag">{{ service.group }}</span>
         </span>
-        <span class="card-arrow" aria-hidden="true">&rarr;</span>
+        {% if service.slug == 'environmental-social-impact-assessment' %}<span class="service-summary-kicker">Featured service</span>{% endif %}
+        <strong>{{ service.title }}</strong>
+        <span class="service-summary-body">{{ service.body }}</span>
       </a>
       {% endfor %}
     </div>

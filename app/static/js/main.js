@@ -300,8 +300,8 @@
 
     const start = () => {
       stop();
-      if (paused || slides.length < 2) return;
-      timer = window.setInterval(() => showSlide(index + 1), reducedMotion ? 8000 : 5600);
+      if (paused || document.hidden || slides.length < 2) return;
+      timer = window.setInterval(() => showSlide(index + 1), reducedMotion ? 8000 : 5000);
     };
 
     const pause = () => {
@@ -356,6 +356,11 @@
         if (active instanceof HTMLElement && heroRotator.contains(active) && active.matches(":focus-visible")) return;
         resume();
       }, 1200);
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else start();
     });
 
     slides.forEach(loadSlide);

@@ -49,6 +49,13 @@ def test_homepage_has_editorial_hero_and_services(client):
     assert "888 107 134" not in response.text
     assert "/static/css/styles.css?v=" in response.text
     assert "/static/js/main.js?v=" in response.text
+    script = client.get("/static/js/main.js")
+    styles = client.get("/static/css/styles.css")
+    assert script.status_code == 200
+    assert "reducedMotion ? 8000 : 5000" in script.text
+    assert "5600" not in script.text
+    assert 'document.addEventListener("visibilitychange"' in script.text
+    assert "transition: opacity 0.9s" in styles.text
     assert "Planning, ESIA, design and delivery." not in response.text
     assert "Have a project in mind?" not in response.text
     assert "Established in Malawi" not in response.text
@@ -175,14 +182,18 @@ def test_contact_page_shows_map_and_single_phone_number(client):
     assert "Our offices" not in response.text
     assert 'src="https://www.google.com/maps?q=-13.865918,33.760748&amp;z=16&amp;output=embed"' in response.text
     assert 'loading="lazy"' in response.text
-    assert 'title="Map of FC Consulting Engineers in Lilongwe, Malawi"' in response.text
+    assert 'title="Map of FC Consulting Engineers at Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi"' in response.text
     assert 'referrerpolicy="no-referrer-when-downgrade"' in response.text
     assert 'href="https://maps.app.goo.gl/GD1DAmowbcDApueGA"' in response.text
     assert "Open in Google Maps" in response.text
     assert "+265 992 770 811" in response.text
     assert 'href="tel:+265992770811"' in response.text
     assert 'href="https://wa.me/265992770811"' in response.text
-    assert "Lilongwe, Malawi" in response.text
+    assert "Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi" in response.text
+    assert '"streetAddress": "Area 25 Sector 4, Ufulu Street"' in response.text
+    assert '"addressLocality": "Lilongwe"' in response.text
+    homepage_footer = homepage.text
+    assert "Area 25 Sector 4, Ufulu Street, Lilongwe, Malawi" in homepage_footer
     for page in (response.text, homepage.text):
         assert "888 107 134" not in page
         assert "888107134" not in page

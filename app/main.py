@@ -63,6 +63,7 @@ def organization_schema(site_url: str) -> dict:
         "telephone": content.PHONE,
         "address": {
             "@type": "PostalAddress",
+            "streetAddress": content.STREET_ADDRESS,
             "addressLocality": "Lilongwe",
             "addressCountry": "MW",
         },
