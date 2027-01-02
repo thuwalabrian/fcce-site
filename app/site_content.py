@@ -147,13 +147,6 @@ PROJECT_MEDIA = [
     },
 ]
 
-SERVICE_GROUPS = [
-    {"title": "Planning & assessment", "body": "Planning studies, investigations, feasibility and ESIA for power, energy and environmental projects.", "anchor": "planning"},
-    {"title": "Design", "body": "Inception, concept, viability and detailed design for electrical power, energy and environment work.", "anchor": "design"},
-    {"title": "Delivery", "body": "Procurement, supervision, construction monitoring and close-out through handover.", "anchor": "delivery"},
-    {"title": "Management & assurance", "body": "Engineering management, principal agent duties, quality assurance and specialist support.", "anchor": "assurance"},
-]
-
 SERVICE_MEDIA = [
     {"image": "/static/img/media/policy-analysis.jpg", "alt": "Technical planning and project analysis documents"},
     {"image": "/static/img/media/african-field-worker.jpg", "alt": "Field assessment in a rural landscape"},

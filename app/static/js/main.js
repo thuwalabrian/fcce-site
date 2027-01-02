@@ -94,36 +94,6 @@
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
-  const serviceButtons = document.querySelectorAll("[data-service-filter]");
-  const serviceCards = document.querySelectorAll("[data-service-group]");
-  if (serviceButtons.length && serviceCards.length) {
-    const serviceEmpty = document.querySelector("[data-no-services]");
-    const serviceCount = document.querySelector("[data-service-count]");
-    const applyServiceFilter = (filter) => {
-      let visible = 0;
-      serviceCards.forEach((card) => {
-        const show = filter === "all" || card.getAttribute("data-service-group") === filter;
-        card.classList.toggle("is-hidden", !show);
-        if (show) visible += 1;
-      });
-      serviceButtons.forEach((button) => {
-        const active = button.getAttribute("data-service-filter") === filter;
-        button.classList.toggle("is-active", active);
-        button.setAttribute("aria-pressed", active ? "true" : "false");
-      });
-      if (serviceEmpty) serviceEmpty.hidden = visible > 0;
-      if (serviceCount) serviceCount.textContent = visible + " " + (visible === 1 ? "service" : "services");
-    };
-
-    serviceButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const filter = button.getAttribute("data-service-filter") || "all";
-        const alreadyOn = button.getAttribute("aria-pressed") === "true" && filter !== "all";
-        applyServiceFilter(alreadyOn ? "all" : filter);
-      });
-    });
-  }
-
   // ---------- Scroll reveal ----------
   const revealItems = document.querySelectorAll(".reveal");
 
